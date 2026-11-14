@@ -76,7 +76,7 @@ export const profile = {
     focus: ['Enterprise modernization', 'Distributed systems', 'Java & Spring', 'System design'],
     stats: [
       { label: 'Publications', value: '7' },
-      { label: 'Citations', value: '47' },
+      { label: 'Citations', value: '48' },
       { label: 'h-index', value: '3' },
     ] satisfies Stat[],
     primaryActions: [
@@ -178,7 +178,7 @@ export const profile = {
         area: 'Primary research case · Model efficiency',
         tone: 'red',
         indicator: 'Review paper',
-        citationCount: 24,
+        citationCount: 25,
         year: 2024,
         venue: '14th International Conference on Computer and Knowledge Engineering (ICCKE)',
         pages: '243–250',
@@ -189,7 +189,7 @@ export const profile = {
         problem: 'Language models can be too computationally and memory intensive for constrained devices.',
         approach: 'Compared TinyBERT, DistilBERT, MobileBERT, and MiniLM with a focus on their distillation strategies.',
         contribution: 'As first author, I synthesized the research landscape and practical deployment tradeoffs.',
-        result: 'The review clarifies how compact BERT variants trade size and computational cost against retained capability. It has 24 Google Scholar citations.',
+        result: 'The review clarifies how compact BERT variants trade size and computational cost against retained capability. It has 25 Google Scholar citations.',
         figure: {
           src: '/research/distilbert-distillation.png',
           alt: 'Diagram comparing the BERT base model with the six-layer DistilBERT model and their distillation path',
@@ -249,7 +249,7 @@ export const profile = {
     ] satisfies PublicationEntry[],
   },
   publications: {
-    stats: [{ label: 'Publications', value: '7' }, { label: 'Citations', value: '47' }, { label: 'h-index', value: '3' }] satisfies Stat[],
+    stats: [{ label: 'Publications', value: '7' }, { label: 'Citations', value: '48' }, { label: 'h-index', value: '3' }] satisfies Stat[],
     featured: [] as PublicationEntry[],
   },
   skills: [

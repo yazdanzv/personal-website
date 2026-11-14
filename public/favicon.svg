@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
   <title id="title">YZ monogram</title>
-  <rect width="512" height="512" fill="#101312"/>
-  <path d="M0 0H318V18H0Z" fill="#77C7BD"/>
-  <path d="M318 0H512V18H318Z" fill="#D76549"/>
-  <rect x="42" y="42" width="428" height="428" fill="none" stroke="#77C7BD" stroke-opacity="0.55" stroke-width="12"/>
+  <rect width="512" height="512" fill="#0C0C0C"/>
+  <path d="M0 0H318V18H0Z" fill="#FF6836"/>
+  <path d="M318 0H512V18H318Z" fill="#EFAE6F"/>
+  <rect x="42" y="42" width="428" height="428" fill="none" stroke="#FF6836" stroke-opacity="0.55" stroke-width="12"/>
   <g fill="none" stroke-linecap="square" stroke-linejoin="miter" stroke-width="38">
-    <path d="M104 142L194 246L274 142M194 246V382" stroke="#F3F0E8"/>
-    <path d="M302 142H410L300 382H420" stroke="#77C7BD"/>
+    <path d="M104 142L194 246L274 142M194 246V382" stroke="#EFEAE0"/>
+    <path d="M302 142H410L300 382H420" stroke="#FF6836"/>
   </g>
 </svg>

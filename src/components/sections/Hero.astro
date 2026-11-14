@@ -2,73 +2,53 @@
 import { profile } from '../../config/profile';
 import ActionButton from '../ui/ActionButton.astro';
 import SocialLink from '../ui/SocialLink.astro';
-const resolveAssetUrl = (value: string) => new URL(value.replace(/^\/+/, ''), Astro.url).href;
+const assetPath = (value: string) => `${import.meta.env.BASE_URL}${value.replace(/^\/+/, '')}`;
 ---
 
-<section id="home" class="relative py-14 sm:py-20 lg:py-28">
-  <div class="page-shell grid gap-12 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-    <div data-reveal>
-      <div class="mb-8 flex items-center gap-4">
-        <span class="section-index">Full-stack software engineer</span>
-        <span class="h-px flex-1 bg-line/15"></span>
-        <span class="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-ink-400 sm:block">Vienna · AT</span>
-      </div>
-
-      <h1 class="max-w-5xl text-balance text-[clamp(3.3rem,8vw,7.3rem)] font-medium leading-[0.88] text-ink-100">
-        Yazdan Zandiye <span class="text-accent-300">Vakili.</span>
-      </h1>
-
-      <p class="mt-8 max-w-3xl text-balance text-xl leading-8 text-ink-200 md:text-2xl md:leading-10">
-        {profile.hero.intro}
-      </p>
-      <p class="mt-5 max-w-2xl text-base leading-8 text-ink-300">{profile.hero.subline}</p>
-
-      <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+<section id="home" class="relative" style={`--portrait-mask:url('${assetPath('portrait-mask.svg')}')`}>
+  <div class="page-shell film-stage">
+    <div class="film-haze" aria-hidden="true"></div>
+    <h1 class="film-name"><span class="film-name-first">Yazdan</span> <span class="film-name-rest">Zandiye Vakili.</span></h1>
+    <div class="film-role">
+      <span class="section-index">Full-stack software engineer</span>
+      <span class="h-px flex-1"></span>
+      <span class="font-mono uppercase tracking-[0.14em]">Vienna · AT</span>
+    </div>
+    <div class="film-portrait">
+      <img src={assetPath(profile.photo.src)} alt={profile.photo.alt} width="1280" height="1280" loading="eager" fetchpriority="high" />
+      <div class="film-light" aria-hidden="true"></div>
+    </div>
+    <div class="film-focus" data-portrait-label data-labels={JSON.stringify(profile.hero.focus)} aria-hidden="true">{profile.hero.focus[0]}</div>
+    <div class="film-crosshair" aria-hidden="true"></div>
+    <div class="film-side-code" aria-hidden="true"><span>const</span> intent = &#123;<br />  craft: "software",<br />  focus: "systems",<br />  curiosity: <span>Infinity</span><br />&#125;;<br /><br /><span>await</span> build(intent);</div>
+    <div class="film-bottom">
+      <p class="film-intro">{profile.hero.intro}</p>
+      <div class="film-actions flex">
         {profile.hero.primaryActions.map((action) => (
-          <ActionButton
-            href={action.href === 'cv.pdf' ? `${import.meta.env.BASE_URL}${action.href}` : action.href}
-            label={action.label}
-            variant={action.variant}
-            icon={action.icon}
-            external={action.external}
-            download={action.download}
-          />
+          <ActionButton href={action.href === 'cv.pdf' ? assetPath(action.href) : action.href} label={action.label} variant={action.variant} icon={action.icon} external={action.external} download={action.download} />
         ))}
       </div>
-
-      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+    </div>
+    <a class="film-scroll" href="#experience" aria-label="Explore experience">SCROLL TO EXPLORE</a>
+  </div>
+  <div class="page-shell film-understory">
+    <p>{profile.hero.subline}</p>
+    <div>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
         {profile.hero.socialActions.map((social) => <SocialLink {...social} />)}
       </div>
+      <p class="film-status">{profile.hero.status}</p>
+      <div class="film-controls" role="group" aria-label="Motion controls">
+        <button type="button" data-replay>Replay intro ↗</button>
+        <button type="button" data-motion aria-pressed="false">Pause motion</button>
+      </div>
     </div>
-
-    <aside class="relative" data-reveal style="--reveal-delay:100ms">
-      <div class="relative ml-auto max-w-md">
-        <div
-          class="absolute left-3 top-5 z-10 border border-signal/50 bg-surface-950 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-signal transition duration-200 sm:-left-5 sm:top-8"
-          data-portrait-label
-          data-labels={JSON.stringify(profile.hero.focus)}
-          aria-hidden="true"
-        >{profile.hero.focus[0]}</div>
-        <div class="overflow-hidden border border-line/20 bg-surface-900 p-3">
-          <img src={resolveAssetUrl(profile.photo.src)} alt={profile.photo.alt} width="1280" height="1280" loading="eager" fetchpriority="high" class="aspect-[4/5] w-full object-cover object-center grayscale-[12%]" />
-        </div>
-        <div class="grid grid-cols-[1fr_auto] gap-5 border-x border-b border-line/20 px-4 py-4">
-          <p class="text-sm leading-6 text-ink-300">{profile.hero.status}</p>
-          <span class="mt-2 h-2 w-2 bg-accent-300" aria-hidden="true"></span>
-        </div>
-      </div>
-    </aside>
   </div>
-
-  <div class="page-shell mt-14 grid border-y border-line/15 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
+  <div class="page-shell grid" data-reveal>
     {profile.hero.focus.map((item, index) => (
-      <div class="flex items-center gap-3 border-line/15 px-4 py-4 sm:border-r lg:last:border-r-0">
-        <span class="font-mono text-[10px] text-ink-400">0{index + 1}</span>
-        <span class="text-sm text-ink-200">{item}</span>
-      </div>
+      <div class="flex items-center gap-3"><span class="font-mono">0{index + 1}</span><span>{item}</span></div>
     ))}
   </div>
-
   <script>
     const portraitLabel = document.querySelector('[data-portrait-label]');
 

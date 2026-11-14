@@ -1,5 +1,8 @@
 ---
 import { profile } from '../../config/profile';
+
+const currentCompany = profile.experience[0].company;
+const hasPublicLink = (item: object) => 'url' in item && typeof item.url === 'string' && item.url.trim().length > 0;
 ---
 
 <section id="engineering" class="section-rule py-20 md:py-28">
@@ -8,16 +11,28 @@ import { profile } from '../../config/profile';
       <p class="section-index">03 · Engineering</p>
       <div>
         <h2 class="max-w-4xl text-balance text-4xl font-medium leading-tight text-ink-100 md:text-6xl">Selected engineering work</h2>
-        <p class="mt-6 max-w-2xl text-lg leading-8 text-ink-300">Areas of responsibility from production work on mature enterprise systems.</p>
+        <p class="mt-6 max-w-2xl text-lg leading-8 text-ink-300">Selected contributions from my current software engineering role at {currentCompany}.</p>
       </div>
     </header>
 
     <div class="mt-14 border-t border-line/20">
       {profile.engineeringCases.map((item, index) => (
-        <article class="grid gap-5 border-b border-line/20 py-8 md:grid-cols-[5rem_0.8fr_1.2fr] md:gap-8 md:py-10" data-reveal style={`--reveal-delay:${index * 50}ms`}>
+        <article class={`grid gap-5 border-b border-line/20 py-8 md:grid-cols-[5rem_0.8fr_1.2fr] md:gap-8 md:py-10 ${hasPublicLink(item) ? '' : 'case-unavailable'}`} tabindex={hasPublicLink(item) ? undefined : 0} aria-labelledby={`engineering-title-${item.number}`} aria-describedby={hasPublicLink(item) ? undefined : `engineering-availability-${item.number}`} data-reveal style={`--reveal-delay:${index * 50}ms`}>
+          <div class="case-art">
+            <span class="case-number" aria-hidden="true">{item.number}</span>
+            <div class="system-mark" aria-hidden="true"></div>
+            <div class="case-art-label" aria-hidden="true"><span>{item.technologies[0]}</span><span>{item.technologies[1]}</span></div>
+            {!hasPublicLink(item) && (
+              <div class="case-availability" id={`engineering-availability-${item.number}`}>
+                <span class="case-availability-label">Work-related</span>
+                <strong>Not publicly available.</strong>
+                <span>Part of my current role at {currentCompany}.</span>
+              </div>
+            )}
+          </div>
           <p class={`font-mono text-xs ${item.tone === 'red' ? 'text-signal' : item.tone === 'sand' ? 'text-ink-300' : 'text-accent-300'}`}>{item.number}</p>
           <div>
-            <h3 class="text-2xl font-medium text-ink-100 md:text-3xl">{item.title}</h3>
+            <h3 id={`engineering-title-${item.number}`} class="text-2xl font-medium text-ink-100 md:text-3xl">{item.title}</h3>
           </div>
           <div>
             <p class="max-w-2xl text-base leading-8 text-ink-200">{item.approach}</p>

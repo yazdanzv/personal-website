@@ -11,7 +11,7 @@ const secondaryPapers: PublicationEntry[] = [
 const visualSecondary = secondaryPapers.find((paper) => paper.figure);
 const visibleSecondary = [secondaryPapers[0], visualSecondary].filter(Boolean) as PublicationEntry[];
 const additionalSecondary = secondaryPapers.filter((paper) => !visibleSecondary.includes(paper));
-const resolveAssetUrl = (value: string) => new URL(value.replace(/^\/+/, ''), Astro.url).href;
+const resolveAssetUrl = (value: string) => `${import.meta.env.BASE_URL}${value.replace(/^\/+/, '')}`;
 ---
 
 <section id="research" class="section-rule py-20 md:py-28">
