@@ -49,28 +49,5 @@ const assetPath = (value: string) => `${import.meta.env.BASE_URL}${value.replace
       <div class="flex items-center gap-3"><span class="font-mono">0{index + 1}</span><span>{item}</span></div>
     ))}
   </div>
-  <script>
-    const portraitLabel = document.querySelector('[data-portrait-label]');
 
-    if (portraitLabel instanceof HTMLElement && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      try {
-        const labels = JSON.parse(portraitLabel.dataset.labels ?? '[]');
-        let labelIndex = 0;
-
-        if (Array.isArray(labels) && labels.length > 1) {
-          window.setInterval(() => {
-            if (document.hidden) return;
-            portraitLabel.classList.add('translate-y-1', 'opacity-0');
-            window.setTimeout(() => {
-              labelIndex = (labelIndex + 1) % labels.length;
-              portraitLabel.textContent = labels[labelIndex];
-              portraitLabel.classList.remove('translate-y-1', 'opacity-0');
-            }, 180);
-          }, 2800);
-        }
-      } catch {
-        // Keep the initial label if its data cannot be read.
-      }
-    }
-  </script>
 </section>
