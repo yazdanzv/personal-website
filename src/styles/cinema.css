@@ -11,44 +11,43 @@
   --grid-line:rgb(var(--line-rgb)/.045);--film-bg:#0c0c0c;--film-accent:#ff6836;--ease:cubic-bezier(.16,1,.3,1);
 }
 :root:not([data-theme]),:root[data-theme='light'] {
-  color-scheme:light;--surface-950:245 240 232;--surface-900:232 224 225;--surface-850:220 207 216;
-  --surface-800:206 187 204;--surface-700:168 143 168;--surface-600:103 79 108;
-  --ink-100:48 31 55;--ink-200:70 49 76;--ink-300:91 70 96;--ink-400:107 85 110;
-  --accent-300:109 60 109;--accent-400:93 45 94;--accent-500:82 36 84;--accent-600:65 27 68;--signal:109 60 109;--paper:48 31 55;
-  --line-rgb:77 52 82;--film-bg:#f5f0e8;--film-accent:#6d3c6d;
-  /* Light mode: warm ivory, dusty mauve, and deep aubergine. */
-  --research-stage:218 203 212;
-  --research-stage-ink:48 31 55;
-  --research-stage-muted:81 58 86;
-  --research-stage-accent:96 46 96;
-  --research-card:250 246 239;
-  --research-card-ink:48 31 55;
-  --research-card-secondary:80 63 85;
-  --research-card-muted:103 85 107;
-  --research-card-accent:109 60 109;
-  --research-card-line:77 52 82;
-  --research-card-border:#aa90aa;
-  --research-card-shadow:66 39 71;
-  --research-figure:#fffdf8;
-  --research-figure-border:#ad98aa;
-  --research-button:#603060;
-  --research-button-hover:#442144;
+  color-scheme:light;--surface-950:242 239 232;--surface-900:229 225 216;--surface-850:216 210 198;
+  --surface-800:200 191 174;--surface-700:166 154 134;--surface-600:101 91 74;
+  --ink-100:35 35 33;--ink-200:59 58 54;--ink-300:83 80 72;--ink-400:103 97 85;
+  --accent-300:119 79 39;--accent-400:101 65 30;--accent-500:87 55 25;--accent-600:71 44 19;--signal:119 79 39;--paper:35 35 33;
+  --line-rgb:67 61 50;--film-bg:#f2efe8;--film-accent:#774f27;
+  /* Light mode: warm stone, graphite, and muted bronze. */
+  --research-stage:217 212 202;
+  --research-stage-ink:35 35 33;
+  --research-stage-muted:78 73 63;
+  --research-stage-accent:101 65 30;
+  --research-card:251 249 242;
+  --research-card-ink:35 35 33;
+  --research-card-secondary:79 75 66;
+  --research-card-muted:102 95 82;
+  --research-card-accent:119 79 39;
+  --research-card-line:67 61 50;
+  --research-card-border:#a59b87;
+  --research-card-shadow:49 44 35;
+  --research-figure:#fffef9;
+  --research-figure-border:#afa48e;
+  --research-button:#665030;
+  --research-button-hover:#44351f;
   --research-card-button-ink:#fff9ed;
-  --research-focus:#603060;
-  --research-summary-hover:#eee4eb;
-  --contact-stage:56 37 63;
-  --contact-primary:250 245 237;
-  --contact-secondary:230 217 232;
-  --contact-line:219 193 220;
-  --contact-field:#faf5ed;
-  --contact-field-ink:#302037;
-  --contact-field-border:#bca1be;
-  --contact-placeholder:#6b536e;
-  --contact-control:#e5cce7;
-  --contact-control-ink:#38253f;
-  --contact-disabled:#6c566f;
-  --contact-focus:#f4dff5;
-
+  --research-focus:#665030;
+  --research-summary-hover:#e8e1d3;
+  --contact-stage:43 43 41;
+  --contact-primary:250 247 239;
+  --contact-secondary:220 215 204;
+  --contact-line:205 191 166;
+  --contact-field:#faf7ef;
+  --contact-field-ink:#292722;
+  --contact-field-border:#b6a88b;
+  --contact-placeholder:#69604f;
+  --contact-control:#d8c6a7;
+  --contact-control-ink:#292722;
+  --contact-disabled:#6a604d;
+  --contact-focus:#f2dfb9;
 }
 @media(prefers-color-scheme:dark){
 :root:not([data-theme]) {
@@ -294,9 +293,6 @@ html.cinema-motion [data-cinema-reveal].is-in{opacity:1;transform:none;}
 #contact form button:disabled{background:var(--contact-disabled,#59402f);border-color:var(--contact-disabled,#59402f);color:#fff9ed;opacity:1;}
 #contact a:focus-visible,#contact form button:focus-visible{outline:3px solid var(--contact-focus,#19120d);outline-offset:4px;}
 #contact form [data-contact-status]{font:10px/1.8 'IBM Plex Mono',monospace;color:rgb(var(--ink-200));}
-footer{padding-block:35px!important;border:0;background:rgb(var(--surface-950));}
-footer .page-shell{font:10px 'IBM Plex Mono',monospace;line-height:1.9;}
-footer .page-shell>div:first-child>p:first-child{font:24px 'Antonio',sans-serif;text-transform:uppercase;}
 
 @media(min-width:1600px){.film-portrait{width:720px;}.film-side-code{top:50%;}.film-bottom{bottom:60px;}}
 @media(max-width:1100px){
@@ -564,7 +560,6 @@ body>.relative>header .h-9{background:none;border-color:rgb(var(--accent-300)/.4
   .film-notes figcaption{font-size:12px;}
   .film-notes figcaption a{font-size:12px;min-height:44px;}
   .film-notes img{filter:none;transition:none;}
-  footer .page-shell{font-size:12px;}
 }
 @media(max-width:480px){
   #research .editorial-panel>.grid>div:first-child{display:block;}
