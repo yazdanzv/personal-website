@@ -76,7 +76,7 @@ export const profile = {
     focus: ['Enterprise modernization', 'Distributed systems', 'Java & Spring', 'System design'],
     stats: [
       { label: 'Publications', value: '7' },
-      { label: 'Citations', value: '48' },
+      { label: 'Citations', value: '50' },
       { label: 'h-index', value: '3' },
     ] satisfies Stat[],
     primaryActions: [
@@ -225,7 +225,7 @@ export const profile = {
         doiUrl: 'https://doi.org/10.1007/s11042-026-21970-8',
         url: 'https://link.springer.com/article/10.1007/s11042-026-21970-8',
       },
-      { title: 'AI-driven Approaches for Dysgraphia Diagnosis Using Online and Offline Handwriting Data', area: 'Healthcare AI / Handwriting', summary: 'Multimodal handwriting analysis for dysgraphia diagnosis.', tone: 'sand', tags: ['Healthcare AI'], citationCount: 6, indicator: 'Published', url: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0328722' },
+      { title: 'AI-driven Approaches for Dysgraphia Diagnosis Using Online and Offline Handwriting Data', area: 'Healthcare AI / Handwriting', summary: 'Multimodal handwriting analysis for dysgraphia diagnosis.', tone: 'sand', tags: ['Healthcare AI'], citationCount: 8, indicator: 'Published', url: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0328722' },
       {
         title: 'Revolutionizing Dysgraphia Detection: Combining Feature Fusion with Non-Discriminatory Regularization',
         area: 'Healthcare AI / Model Design',
@@ -249,7 +249,7 @@ export const profile = {
     ] satisfies PublicationEntry[],
   },
   publications: {
-    stats: [{ label: 'Publications', value: '7' }, { label: 'Citations', value: '48' }, { label: 'h-index', value: '3' }] satisfies Stat[],
+    stats: [{ label: 'Publications', value: '7' }, { label: 'Citations', value: '50' }, { label: 'h-index', value: '3' }] satisfies Stat[],
     featured: [] as PublicationEntry[],
   },
   skills: [
