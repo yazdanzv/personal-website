@@ -38,3 +38,11 @@ document.querySelectorAll<HTMLElement>('.case-art').forEach(art => {
 });
 
 updateMotion();
+
+// Safari drops the jump to a linked section while the page is still being set up, so it is repeated once everything has loaded.
+const goToTarget = () => {
+  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  if (target && scrollY < 10) target.scrollIntoView({ behavior: 'instant' });
+};
+if (document.readyState === 'complete') goToTarget();
+else addEventListener('load', goToTarget, { once: true });
