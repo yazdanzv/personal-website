@@ -6,15 +6,34 @@ export const COUNT = COLUMNS * ROWS;
 /** Per block: position xyz, size xyz, tone (0 dark to 1 light), phase (when the upgrade wave reaches it, -1 for never). */
 export const STRIDE = 8;
 
+export interface Label {
+  text: string;
+  at: [number, number, number];
+  /** Notes are plain text; names sit on a plate. */
+  note?: boolean;
+}
+
 export interface Shape {
   data: Float32Array;
   view: { yaw: number; pitch: number; width: number; height: number };
+  labels?: Label[];
+  /** Shapes of one family glide into each other instead of flying apart. */
+  family?: string;
+  /** Time on stage before the next frame of the same step. */
+  hold?: number;
+  /** Whether some blocks change from old to new once the shape has arrived. */
+  waves: boolean;
 }
 
 const shape = (view: Shape['view'], place: (index: number) => number[]): Shape => {
   const data = new Float32Array(COUNT * STRIDE);
-  for (let i = 0; i < COUNT; i++) data.set(place(i), i * STRIDE);
-  return { data, view };
+  let waves = false;
+  for (let i = 0; i < COUNT; i++) {
+    const block = place(i);
+    waves ||= block[7]! >= 0 && block[7]! <= 1;
+    data.set(block, i * STRIDE);
+  }
+  return { data, view, waves };
 };
 /** Small fixed variation so large flat areas do not look like plastic. */
 const grain = (i: number) => ((i * 7919) % 101) / 101;
@@ -57,12 +76,13 @@ export function mergeSortPasses(sorted: Shape): Shape[] {
       record(pass);
     }
   }
-  return passes.slice(0, Math.ceil(Math.log2(COLUMNS)) + 1).map((data) => ({ data, view: sorted.view }));
+  return passes.slice(0, Math.ceil(Math.log2(COLUMNS)) + 1).map((data) => ({ data, view: sorted.view, waves: false }));
 }
 
 /** 130 projects on a 13 × 10 floor, each drawn at the average size. */
-export const platform = (): Shape =>
-  shape({ yaw: -0.72, pitch: 0.56, width: 116, height: 84 }, (i) => {
+export const platform = (): Shape => ({
+  labels: [{ text: '130 projects: Java 11 to 17', at: [44, 8, -40] }],
+  ...shape({ yaw: -0.72, pitch: 0.56, width: 116, height: 84 }, (i) => {
     const project = Math.floor(i / 120);
     const block = i % 120;
     const px = project % 13;
@@ -76,42 +96,292 @@ export const platform = (): Shape =>
       0.3 + (level / 5) * 0.34 + grain(i) * 0.1,
       ((px + pz) / 21) * 0.8 + level * 0.018,
     ];
-  });
+  }),
+});
 
 /** Transformer layers. The distilled version keeps every second one; the rest sink into the layer below. */
-export const layers = (kept: 12 | 6): Shape =>
-  shape({ yaw: -0.68, pitch: 0.34, width: 98, height: 88 }, (i) => {
+export const layers = (kept: 12 | 6): Shape => ({
+  family: 'layers',
+  hold: 1900,
+  labels: [{ text: kept === 12 ? 'BERT: 12 layers' : 'DistilBERT: 6 layers', at: [0, kept === 12 ? 40 : 22, 0] }],
+  ...shape({ yaw: -0.68, pitch: 0.34, width: 98, height: 88 }, (i) => {
     const layer = Math.floor(i / 1300);
     const cell = i % 1300;
     const survives = kept === 12 || layer % 2 === 0;
     const y = kept === 12 ? (layer - 5.5) * 6.2 : (Math.floor(layer / 2) - 2.5) * 6.2;
     const size = survives ? 1 : 0;
     return [((cell % 50) - 24.5) * 1.4, y, (Math.floor(cell / 50) - 12.5) * 1.4, 1.22 * size, 1.5 * size, 1.22 * size, (kept === 12 ? 0.3 : 0.55) + grain(i) * 0.14 + (layer / 12) * 0.25, -1];
-  });
+  }),
+});
 
 export interface Span {
+  name: string;
   from: number;
   to: number;
 }
 
-/** One bar per role on a shared time axis. Length is the number of months. */
-export function career(spans: Span[]): Shape & { anchors: number[][] } {
+/** One bar per role on a shared time axis. Length is the number of months; the active role stands out. */
+export function career(spans: Span[], active: number): Shape {
   const start = Math.min(...spans.map((span) => span.from));
-  const months = Math.max(...spans.map((span) => span.to)) - start + 1;
+  const end = Math.max(...spans.map((span) => span.to));
+  const months = end - start + 1;
   const pitch = 118 / months;
   const total = spans.reduce((sum, span) => sum + span.to - span.from + 1, 0);
   const perMonth = Math.floor(COUNT / total);
   const slices = spans.flatMap((span, lane) => Array.from({ length: span.to - span.from + 1 }, (_, n) => ({ lane, month: span.from - start + n })));
   const across = 12;
+  const x = (month: number) => month * pitch - 59;
   const z = (lane: number) => (lane - (spans.length - 1) / 2) * 24;
-  const bars = shape({ yaw: -0.5, pitch: 0.62, width: 156, height: 96 }, (i) => {
+  const bars = shape({ yaw: -0.5, pitch: 0.62, width: 146, height: 100 }, (i) => {
     const slice = slices[Math.floor(i / perMonth)];
     const unit = i % perMonth;
     if (!slice) return [0, -4, 0, 0, 0, 0, 0, -1];
-    const level = Math.floor(unit / across);
-    return [(slice.month + 0.5) * pitch - 59, level * 1.05, z(slice.lane) + ((unit % across) - 5.5) * 1.05, pitch * 0.86, 0.95, 0.95, 0.22 + (slice.lane / spans.length) * 0.62 + grain(i) * 0.1, -1];
+    const on = slice.lane === active;
+    const rise = on ? 1.9 : 0.8;
+    return [x(slice.month + 0.5), Math.floor(unit / across) * 1.05 * rise, z(slice.lane) + ((unit % across) - 5.5) * 1.05, pitch * 0.86, 0.95 * rise, 0.95, (on ? 0.5 : 0.35) + grain(i) * 0.12, on ? -1 : NEVER];
   });
-  return { ...bars, anchors: spans.map((span, lane) => [(span.from - start) * pitch - 59, 11, z(lane) - 6]) };
+  const years = Array.from({ length: Math.floor(end / 12) - Math.floor(start / 12) }, (_, i) => Math.floor(start / 12) + 1 + i).filter((year) => year % 2);
+  return {
+    ...bars,
+    family: 'career',
+    labels: [
+      { text: spans[active]!.name, at: [x((spans[active]!.from + spans[active]!.to + 1) / 2 - start), 22, z(active)] },
+      ...years.map((year) => ({ text: String(year), at: [x(year * 12 - start), -2, z(spans.length - 1) + 14] as Label['at'], note: true })),
+    ],
+  };
+}
+
+/** Phase for blocks that stay in the old colour. */
+const NEVER = 9;
+
+/** A cuboid standing on y, centred on x and z. */
+interface Cuboid {
+  at: [number, number, number];
+  size: [number, number, number];
+  tone?: number;
+  phase?: number;
+}
+
+/** Fills cuboids with roughly cubic blocks. Shapes with equal sizes get equal block counts, so they map one to one. */
+function build(cuboids: Cuboid[], view: Shape['view'], extra: Partial<Shape> = {}): Shape {
+  const volume = cuboids.reduce((sum, { size: [w, h, d] }) => sum + w * h * d, 0);
+  let unit = Math.cbrt(volume / COUNT);
+  const cells = (size: Cuboid['size']) => size.map((side) => Math.max(1, Math.round(side / unit))) as Cuboid['size'];
+  const count = () => cuboids.reduce((sum, { size }) => sum + cells(size).reduce((a, b) => a * b, 1), 0);
+  while (count() > COUNT) unit *= 1.01;
+  const blocks = cuboids.flatMap(({ at, size, tone = 0.5, phase = -1 }) => {
+    const [nx, ny, nz] = cells(size);
+    const [w, h, d] = [size[0] / nx, size[1] / ny, size[2] / nz];
+    return Array.from({ length: nx * ny * nz }, (_, i) => [
+      at[0] - size[0] / 2 + ((i % nx) + 0.5) * w,
+      at[1] + (Math.floor(i / (nx * nz)) + 0.5) * h,
+      at[2] - size[2] / 2 + ((Math.floor(i / nx) % nz) + 0.5) * d,
+      w * 0.93, h * 0.93, d * 0.93,
+      tone + grain(i) * 0.1, phase,
+    ]);
+  });
+  return { ...shape(view, (i) => blocks[i] ?? [0, 0, 0, 0, 0, 0, 0, -1]), ...extra };
+}
+
+/** The twelve edges of a box, for things that contain other things. */
+const edges = ([x, y, z]: Cuboid['at'], [w, h, d]: Cuboid['size'], look: Partial<Cuboid>): Cuboid[] => {
+  const t = 1.5;
+  const sides = [-1, 1];
+  return [
+    ...sides.flatMap((a) => sides.map((b) => ({ ...look, at: [x + (a * w) / 2, y, z + (b * d) / 2] as Cuboid['at'], size: [t, h, t] as Cuboid['size'] }))),
+    ...sides.flatMap((a) => [0, h].map((b) => ({ ...look, at: [x, y + b - t / 2, z + (a * d) / 2] as Cuboid['at'], size: [w, t, t] as Cuboid['size'] }))),
+    ...sides.flatMap((a) => [0, h].map((b) => ({ ...look, at: [x + (a * w) / 2, y + b - t / 2, z] as Cuboid['at'], size: [t, t, d] as Cuboid['size'] }))),
+  ];
+};
+const range = (length: number) => Array.from({ length }, (_, i) => i);
+
+/** A new value leaves node 1, passes through Redis and reaches the other nodes. Ehcache 2 stands beside it, still in use. */
+export function caching(): Shape {
+  const nodes = [-46, -12, 22];
+  return build(
+    [
+      { at: [-12, -28, 6], size: [84, 7, 26], tone: 0.4, phase: 0.18 },
+      ...nodes.flatMap((x, i): Cuboid[] => [
+        { at: [x, -21, 0], size: [2, 27, 2], tone: 0.5, phase: i ? 0.42 : 0.04 },
+        { at: [x, 6, 0], size: [24, 2.5, 24], tone: 0.2, phase: NEVER },
+        { at: [x, 8.5, 0], size: [13, 13, 13], tone: 0.68, phase: i ? 0.72 : -1 },
+      ]),
+      ...range(3).map((i): Cuboid => ({ at: [62, -28 + i * 13, 0], size: [22, 8, 22], tone: 0.6, phase: NEVER })),
+    ],
+    { yaw: -0.5, pitch: 0.36, width: 150, height: 78 },
+    {
+      labels: [
+        ...nodes.map((x, i): Label => ({ text: `Node ${i + 1}`, at: [x, 24, 0] })),
+        { text: 'Redis, shared', at: [-12, -34, 20] },
+        { text: 'Ehcache 2', at: [62, 12, 0] },
+      ],
+    },
+  );
+}
+
+/** An example day in half hours: the booking behind, the calculated valuation in front. */
+export function timeRules(): Shape {
+  const kinds = [...Array(12).fill('work'), 'pause', ...Array(4).fill('work'), ...Array(4).fill('overtime')] as ('work' | 'pause' | 'overtime')[];
+  const height = { work: 13, pause: 1, overtime: 26 };
+  const x = (i: number) => (i - 10) * 5.6;
+  return build(
+    [
+      ...kinds.map((_, i): Cuboid => ({ at: [x(i), -12, -20], size: [4.6, 4, 15], tone: 0.9 })),
+      ...kinds.map((kind, i): Cuboid => ({ at: [x(i), -12, 14], size: [4.6, height[kind], 15], tone: kind === 'overtime' ? 0.75 : 0.42, phase: (i / 21) * 0.85 })),
+    ],
+    { yaw: -0.42, pitch: 0.52, width: 138, height: 74 },
+    {
+      labels: [
+        { text: 'Booking, never changed', at: [-22, -4, -20] },
+        { text: 'Work', at: [x(3), 5, 14] },
+        { text: 'Pause', at: [x(12), -7, 14] },
+        { text: 'Overtime', at: [x(18.5), 18, 14] },
+      ],
+    },
+  );
+}
+
+/** Business logic locked inside the old screens, then standing alone behind one contract. */
+export function decoupling(): Shape[] {
+  const view = { yaw: -0.62, pitch: 0.4, width: 112, height: 92 };
+  const locked: Cuboid = { at: [0, -9, 0], size: [46, 14, 46], tone: 0.62 };
+  const parts = (free: boolean): Cuboid[] => [
+    { ...locked, at: [0, free ? -38 : -9, 0] },
+    { at: [0, free ? -8 : -26, 0], size: [76, 3, 46], tone: 0.4, phase: free ? -1 : NEVER },
+    { at: [-23, free ? 20 : 22, 0], size: [32, 7, 34], tone: 0.55, phase: NEVER },
+    { at: [23, free ? 20 : 22, 0], size: [32, 7, 34], tone: 0.8, phase: free ? -1 : NEVER },
+    ...[-23, 23].map((x): Cuboid => ({ at: [x, -5, 0], size: [2, free ? 25 : 25, 2], tone: 0.4, phase: free ? -1 : NEVER })),
+    { at: [0, -24, 0], size: [2, 16, 2], tone: 0.4, phase: free ? -1 : NEVER },
+  ];
+  return [
+    build([...parts(false).slice(0, 1), ...edges([0, -26, 0], [72, 50, 62], { tone: 0.7, phase: NEVER })], view, {
+      hold: 1900,
+      family: 'decoupling',
+      labels: [{ text: 'Vaadin 8 screens', at: [0, 30, 0] }, { text: 'Business logic, locked in', at: [0, -14, 26] }],
+    }),
+    build(parts(true), view, {
+      family: 'decoupling',
+      labels: [
+        { text: 'Vaadin 8', at: [-23, 33, 0] },
+        { text: 'Vaadin 23', at: [23, 33, 0] },
+        { text: 'Shared contract', at: [34, -3, 24] },
+        { text: 'Business logic', at: [0, -34, 25] },
+      ],
+    }),
+  ];
+}
+
+/** Entries wait at the kiosks while offline, then arrive at the server. */
+export function kiosks(): Shape[] {
+  const rows = [-30, 0, 30];
+  const stored = [4, 3, 5];
+  const entries = stored.flatMap((length, row) => range(length).map((n) => ({ x: -40 + n * 11, z: rows[row]! * 0.5 })));
+  const scene = (online: boolean) =>
+    build(
+      [
+        ...entries.map(({ x, z }, i): Cuboid => ({
+          at: online ? [46 + ((i % 3) - 1) * 10, -18 + Math.floor(i / 6) * 10, (Math.floor((i % 6) / 3) - 0.5) * 12] : [x, -18, z],
+          size: [8, 8, 8],
+          tone: 0.6,
+        })),
+        ...rows.map((z, i): Cuboid => ({ at: [-12, -21, z * 0.5], size: [78, 1.6, 2.4], tone: 0.7, phase: online ? 0.05 + i * 0.12 : NEVER })),
+        ...rows.flatMap((z): Cuboid[] => [
+          { at: [-58, -18, z * 0.8], size: [5, 26, 15], tone: 0.75, phase: NEVER },
+          { at: [-54.5, -5, z * 0.8], size: [2, 9, 11], tone: 0.8 },
+        ]),
+        ...edges([46, -20, 0], [40, 34, 36], { tone: 0.9, phase: NEVER }),
+      ],
+      { yaw: 0.5, pitch: 0.5, width: 146, height: 84 },
+      {
+        hold: 1900,
+        family: 'kiosks',
+        labels: [
+          { text: 'Kiosks', at: [-58, 12, -30] },
+          online ? { text: 'Server: all entries received', at: [40, 20, 0] } : { text: 'Server: offline', at: [46, 20, 0] },
+          ...(online ? [] : [{ text: 'Entries stored locally', at: [-20, -22, 44] } as Label]),
+        ],
+      },
+    );
+  return [scene(false), scene(true)];
+}
+
+/** Three full copies of every text merge into one shared set; each market keeps its own wording. */
+export function localization(): Shape[] {
+  const markets = [
+    { name: 'Germany', x: -48, own: [2] },
+    { name: 'Austria', x: 0, own: [1, 6, 7] },
+    { name: 'Switzerland', x: 48, own: [0, 5] },
+  ];
+  const tile = (i: number) => ({ x: ((i % 4) - 1.5) * 9, z: (Math.floor(i / 4) - 1) * 9 });
+  const scene = (shared: boolean) =>
+    build(
+      [
+        ...markets.map(({ x }): Cuboid => ({ at: [x, -28, 12], size: [40, 2, 32], tone: 0.3, phase: NEVER })),
+        { at: [0, shared ? 12 : -28, shared ? -6 : 12], size: [40, 2, 32], tone: 0.3, phase: NEVER },
+        ...markets.flatMap(({ x, own }) =>
+          range(12).map((i): Cuboid => {
+            const place = tile(i);
+            const moves = shared && !own.includes(i);
+            return {
+              at: moves ? [place.x, 14, place.z - 6] : [x + place.x, -26, place.z + 12],
+              size: [7, own.includes(i) ? 7 : 5, 7],
+              tone: own.includes(i) ? 0.85 : 0.45,
+              phase: shared ? -1 : NEVER,
+            };
+          }),
+        ),
+      ],
+      { yaw: -0.4, pitch: 0.5, width: 146, height: 88 },
+      {
+        hold: 1900,
+        family: 'localization',
+        labels: [
+          ...markets.map(({ name, x }): Label => ({ text: name, at: [x, -30, 34] })),
+          shared ? { text: 'Shared texts, stored once', at: [0, 26, -6] } : { text: 'Three full copies', at: [0, -14, 0] },
+        ],
+      },
+    );
+  return [scene(false), scene(true)];
+}
+
+/** 100 columns, one per percent of accuracy. */
+export function sentiment(): Shape[] {
+  const scene = (correct: number) =>
+    build(
+      range(100).map((i): Cuboid => {
+        const right = i < correct;
+        const gained = i >= 86 && right;
+        return { at: [((i % 10) - 4.5) * 8, -12, (4.5 - Math.floor(i / 10)) * -8], size: [6.4, gained ? 26 : right ? 11 : 2, 6.4], tone: gained ? 0.85 : 0.42, phase: right ? -1 : NEVER };
+      }),
+      { yaw: -0.6, pitch: 0.55, width: 122, height: 84 },
+      {
+        hold: 1900,
+        family: 'sentiment',
+        labels: [{ text: correct === 86 ? 'BERT alone: 86% correct' : 'With our hints: 89% correct', at: [0, 26, 0] }],
+      },
+    );
+  return [scene(86), scene(89)];
+}
+
+/** Four writing tasks, five combinations with a classifier each, and one network that decides. */
+export function dysgraphia(): Shape {
+  const tones: Record<string, number> = { D: 0.1, S: 0.38, M: 0.62, P: 0.92 };
+  const mixes = ['DMP', 'SMD', 'PMS', 'SPD', 'SPDM'];
+  return build(
+    [
+      ...Object.values(tones).map((tone, i): Cuboid => ({ at: [-54, -14, (i - 1.5) * 21], size: [15, 7, 15], tone })),
+      ...mixes.flatMap((mix, i) => [...mix].map((task, level): Cuboid => ({ at: [-10, -14 + level * 7, (i - 2) * 18], size: [12, 6.4, 12], tone: tones[task]! }))),
+      ...range(5).map((i): Cuboid => ({ at: [48, -14 + i * 8, 0], size: [38, 3.4, 56], tone: 0.5, phase: 0.15 + i * 0.16 })),
+    ],
+    { yaw: -0.46, pitch: 0.5, width: 142, height: 88 },
+    {
+      labels: [
+        { text: '4 writing tasks', at: [-54, 0, 0] },
+        { text: '5 combinations', at: [-10, 18, -10] },
+        { text: '5-layer network', at: [48, 27, 0] },
+      ],
+    },
+  );
 }
 
 /** Samples a word from the browser's own text rendering, so Persian letters join correctly. */

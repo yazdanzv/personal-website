@@ -1,0 +1,46 @@
+---
+export interface Item {
+  title: string;
+  meta?: string;
+  lead?: string;
+  text: string;
+  result?: string;
+}
+
+interface Props {
+  id: string;
+  title: string;
+  intro: string;
+  items: Item[];
+  link: { href: string; label: string };
+}
+
+const { id, title, intro, items, link } = Astro.props;
+---
+
+<section class="chapter" id={`chapter-${id}`} data-chapter={id} style={`--steps:${items.length}`}>
+  <div class="copy">
+    <h2>{title}</h2>
+    <p class="intro">{intro}</p>
+    <ol>
+      {items.map((item, index) => (
+        <li data-step>
+          <h3>
+            <button type="button" aria-expanded="true" aria-controls={`${id}-${index}`}>
+              <span>{item.title}</span>{item.meta && <small>{item.meta}</small>}
+            </button>
+          </h3>
+          <div class="body" id={`${id}-${index}`}>
+            <div>
+              {item.lead && <p class="role">{item.lead}</p>}
+              <p>{item.text}</p>
+              {item.result && <p class="result">{item.result}</p>}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="ticks" aria-hidden="true">{items.map(() => <span></span>)}</div>
+    <a class="more" href={`${import.meta.env.BASE_URL}${link.href}`}>{link.label}</a>
+  </div>
+</section>

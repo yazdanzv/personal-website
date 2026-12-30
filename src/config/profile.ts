@@ -66,8 +66,8 @@ export const profile = {
   },
   navigation: [
     { label: 'Experience', href: 'experience/' },
-    { label: 'Research', href: 'research/' },
     { label: 'Engineering', href: 'engineering/' },
+    { label: 'Research', href: 'research/' },
     { label: 'About', href: 'about/' },
     { label: 'Contact', href: 'contact/' },
   ] satisfies NavLink[],

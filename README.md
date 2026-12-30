@@ -4,11 +4,11 @@ Research-led personal portfolio built with Astro, Tailwind CSS, and TypeScript.
 
 ## Structure
 
-- `/` is a scroll-driven scene. 15,600 blocks form a portrait, the 130-project platform, a language model, a career timeline and a greeting. The portrait is assembled by a real merge sort.
+- `/` introduces the main facts in five chapters: experience, engineering, research, about and contact. Beside the text, 15,600 blocks form a labelled picture of the current job, project or paper. The portrait is assembled by a real merge sort.
 - `/experience/`, `/research/`, `/engineering/`, `/about/` and `/contact/` hold the details.
 - `/admin/messages/` is the private inbox.
 
-The scene lives in `src/scripts/stage`: `shapes.ts` places the blocks, `renderer.ts` draws them with WebGL 2, and `index.ts` connects them to the scroll position. `public/portrait-blocks.png` holds the portrait as 120 × 130 pixels (red is brightness, green is the outline). Without WebGL the page shows a photograph, and with reduced motion it switches between still scenes.
+The scene lives in `src/scripts/stage`: `shapes.ts` places the blocks, `renderer.ts` draws them with WebGL 2, `chapters.ts` follows the scroll position, and `index.ts` plays the matching step. The order of the engineering and paper steps there must match the lists in `src/pages/index.astro`. `public/portrait-blocks.png` holds the portrait as 120 × 130 pixels (red is brightness, green is the outline). Without WebGL the page shows a photograph, and with reduced motion it switches between still scenes.
 
 ## Colours
 

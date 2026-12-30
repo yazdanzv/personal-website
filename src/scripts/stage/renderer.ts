@@ -6,7 +6,7 @@ in vec3 posA; in vec3 sizeA; in vec2 lookA;
 in vec3 posB; in vec3 sizeB; in vec2 lookB;
 in vec4 seed;
 uniform mat4 camera;
-uniform float blend, stagger, arc, wave, time, hover;
+uniform float blend, stagger, arc, waveA, waveB, time, hover;
 uniform vec2 pointer;
 uniform vec3 low, mid, high, old, ground, eye;
 out vec3 color;
@@ -18,7 +18,7 @@ vec3 ramp(float tone) {
 vec3 spin(vec3 v, vec3 axis, float angle) {
   return v * cos(angle) + cross(axis, v) * sin(angle) + axis * dot(axis, v) * (1.0 - cos(angle));
 }
-vec4 look(vec2 value) {
+vec4 look(vec2 value, float wave) {
   float done = value.y < 0.0 ? 1.0 : smoothstep(value.y, value.y + 0.07, wave);
   float passing = value.y < 0.0 ? 0.0 : sin(done * 3.14159);
   return vec4(mix(mix(old, ground, 0.35 * (1.0 - value.x)), ramp(value.x), done), passing);
@@ -27,7 +27,7 @@ void main() {
   float m = clamp(blend * (1.0 + stagger) - seed.x * stagger, 0.0, 1.0);
   m = m * m * (3.0 - 2.0 * m);
   float flight = sin(m * 3.14159);
-  vec4 a = look(lookA), b = look(lookB);
+  vec4 a = look(lookA, waveA), b = look(lookB, waveB);
   vec3 size = mix(sizeA, sizeB, m);
   vec3 pos = mix(posA, posB, m);
   pos += (seed.yzw - 0.5) * vec3(1.0, 0.8, 1.3) * flight * arc;

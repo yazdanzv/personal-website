@@ -1,6 +1,7 @@
 ---
+import Chapter, { type Item } from '../components/home/Chapter.astro';
+import { profile, type ExperienceEntry, type PublicationEntry } from '../config/profile';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { profile } from '../config/profile';
 import '../styles/cinema.css';
 import '../styles/home.css';
 
@@ -11,78 +12,101 @@ const month = (text: string) => {
   const [name = '', year] = text.trim().split(' ');
   return name === 'Present' ? now.getFullYear() * 12 + now.getMonth() : Number(year) * 12 + months.indexOf(name);
 };
-const career = [
-  { name: profile.education[0].institution, period: profile.education[0].period },
-  ...[...profile.experience].reverse().map((job) => ({ name: job.company, period: job.period })),
-].map((entry) => {
-  const [from, to] = entry.period.split('–').map(month) as [number, number];
-  return { ...entry, from, to };
-}).sort((a, b) => a.from - b.from);
+
+const jobs: readonly ExperienceEntry[] = profile.experience;
+const school = profile.education[0];
+const award = profile.achievements[0];
+const current = jobs[0]!;
+const experience = [
+  ...jobs.map((job) => ({
+    title: job.company,
+    meta: job.period,
+    lead: job.role.replace(' · Previously', ', previously'),
+    text: String(job.summary),
+    result: job.technologies.slice(0, 6).join(', '),
+  })),
+  { title: school.institution, meta: school.period, lead: school.degree, text: `${award.title}, ${award.year}.` },
+] satisfies Item[];
+const career = experience.map(({ title, meta }) => {
+  const [from, to] = meta.split('–').map(month) as [number, number];
+  return { name: title, from, to };
+});
+
+const engineering = profile.engineeringCases.map((item) => ({ title: item.title, text: item.approach, result: item.outcome })) satisfies Item[];
+
+const publications: PublicationEntry[] = [...profile.research.featured, ...profile.research.all];
+const research = publications
+  .filter((paper) => paper.illustration)
+  .map((paper) => ({
+    title: paper.title,
+    meta: `${paper.citationCount} citations`,
+    text: paper.summary,
+    result: paper.illustration === 'distillation' ? paper.contribution : paper.result,
+  })) satisfies Item[];
 const stats = Object.fromEntries(profile.publications.stats.map((stat) => [stat.label, stat.value]));
+const level = (detail: string) => {
+  const [first = ''] = detail.split(' · ');
+  return /\d/.test(first) ? first : first.toLowerCase();
+};
+const languages = profile.languages.map((item) => `${item.language} (${level(item.detail)})`).join(', ');
+
+const contents = [
+  { id: 'experience', label: 'Experience', text: `${current.role.split(' · ')[0]} at ${current.company} since ${current.period.split(' ')[1]}` },
+  { id: 'engineering', label: 'Engineering', text: `${engineering.length} projects modernizing a large Java platform` },
+  { id: 'research', label: 'Research', text: `${stats.Publications} published papers, ${stats.Citations} citations` },
+];
 ---
 
 <BaseLayout cinematic>
-  <script is:inline>
-    // Sections of the old single page are now pages of their own.
-    if (/^#(experience|research|engineering|about|contact)$/.test(location.hash)) location.replace(location.hash.slice(1) + '/');
-  </script>
-
   <div class="story" id="home">
-    <div class="stage" data-portrait={`${base}portrait-blocks.png`} data-career={JSON.stringify(career.map(({ from, to }) => ({ from, to })))}>
+    <div class="stage" data-portrait={`${base}portrait-blocks.png`} data-career={JSON.stringify(career)}>
       <canvas aria-hidden="true"></canvas>
       <img class="poster" src={`${base}portrait.webp`} alt={profile.photo.alt} width="720" height="780" loading="lazy" />
-      <ul class="anchors" aria-hidden="true">{career.map((entry) => <li data-anchor>{entry.name}</li>)}</ul>
+      <ul class="anchors" aria-hidden="true"></ul>
     </div>
     <noscript><style>.poster{display:block!important}</style></noscript>
 
-    <section class="scene hero" data-scene>
+    <section class="chapter hero" data-chapter="home">
       <div class="copy">
         <h1>Yazdan Zandiye Vakili</h1>
-        <p class="lead">{profile.hero.intro}</p>
-        <p>Full-stack software engineer in Vienna, working in Java, Spring and distributed systems.</p>
+        <p class="lead">Full-stack software engineer in Vienna. {profile.hero.intro}</p>
+        <ul class="contents">
+          {contents.map((entry) => <li><a href={`#chapter-${entry.id}`}><b>{entry.label}</b><span>{entry.text}</span></a></li>)}
+        </ul>
         <p class="actions">
           <a class="solid" href={`${base}cv.pdf`} download="Yazdan-Zandiye-Vakili-Resume.pdf">Download résumé</a>
-          <a href={`${base}contact/`}>Contact me</a>
+          <a href="#chapter-contact">Contact me</a>
         </p>
         <p class="sort"><span data-sort-status></span> <button type="button" data-sort hidden>Shuffle again</button></p>
       </div>
     </section>
 
-    <section class="scene" data-scene>
+    <Chapter id="experience" title="Experience" intro="Where I worked and studied. Each bar is as long as the time I spent there." items={experience} link={{ href: 'experience/', label: 'Full experience' }} />
+    <Chapter id="engineering" title="Engineering" intro={`What I build at ${current.company}. Grey blocks are the old state, coloured blocks the new one.`} items={engineering} link={{ href: 'engineering/', label: 'All projects in detail' }} />
+    <Chapter id="research" title="Research" intro={`${stats.Publications} published papers, ${stats.Citations} citations. These three show what I work on.`} items={research} link={{ href: 'research/', label: 'All papers' }} />
+
+    <section class="chapter single" id="chapter-about" data-chapter="about">
       <div class="copy">
-        <h2>130 projects, one running system</h2>
-        <p>Each tower is one Maven project in the platform I help modernize at Workflow, drawn at average size. Each block is about 80 lines of Java.</p>
-        <p class="extra">I contributed to its move from Java 11 to Java 17, in stages, while the product kept running.</p>
-        <p class="key"><span class="was">Java 11</span><span class="is">Java 17</span></p>
-        <a class="more" href={`${base}engineering/`}>See the engineering work</a>
+        <h2>About me</h2>
+        <p>{profile.about.paragraphs[0]}</p>
+        <p class="extra">{profile.about.paragraphs[1]}</p>
+        <dl>
+          <div><dt>Core skills</dt><dd>{profile.skills[0].items.slice(0, 8).join(', ')}</dd></div>
+          <div class="extra"><dt>Also used at work</dt><dd>{profile.skills[1].items.slice(0, 8).join(', ')}</dd></div>
+          <div><dt>Education</dt><dd>{school.degree}, {school.institution}</dd></div>
+          <div><dt>Languages</dt><dd>{languages}</dd></div>
+        </dl>
+        <a class="more" href={`${base}about/`}>More about me</a>
       </div>
     </section>
 
-    <section class="scene" data-scene>
+    <section class="chapter single last" id="chapter-contact" data-chapter="contact">
       <div class="copy">
-        <h2>Twelve layers, distilled to six</h2>
-        <p>That is how DistilBERT is made from BERT. My most cited paper reviews how large language models are made small enough for ordinary devices.</p>
-        <p>{stats.Publications} published papers, {stats.Citations} citations.</p>
-        <a class="more" href={`${base}research/`}>Read the research</a>
-      </div>
-    </section>
-
-    <section class="scene" data-scene>
-      <div class="copy">
-        <h2>From Tehran to Vienna</h2>
-        <p class="extra">I started mentoring and working in backend development while I was still studying. Each bar is as long as the time I spent there.</p>
-        <ul class="roles">{career.map((entry) => <li><b>{entry.name}</b><span>{entry.period}</span></li>)}</ul>
-        <a class="more" href={`${base}experience/`}>Look at my experience</a>
-      </div>
-    </section>
-
-    <section class="scene hello" data-scene>
-      <div class="copy">
-        <h2>Say hello</h2>
-        <p>In Persian, English, or a little German. I’m open to engineering roles in Vienna, and selectively elsewhere in Austria and Europe.</p>
+        <h2>Contact</h2>
+        <p>{profile.contact.summary}</p>
         <p class="actions">
-          <a class="solid" href={`${base}contact/`}>Write to me</a>
-          <a href={`${base}about/`}>More about me</a>
+          <a class="solid" href={`${base}contact/`}>Send me a message</a>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
         </p>
         <p class="links">
           <a href={profile.links.linkedin}>LinkedIn</a>
@@ -97,8 +121,31 @@ const stats = Object.fromEntries(profile.publications.stats.map((stat) => [stat.
 </BaseLayout>
 
 <script>
-  import { startStage } from '../scripts/stage';
+  import { createStage } from '../scripts/stage';
+  import { trackChapters, type Place } from '../scripts/stage/chapters';
 
-  const stage = document.querySelector<HTMLElement>('.stage')!;
-  startStage(stage).catch(() => stage.classList.add('is-static'));
+  function start() {
+    const story = document.querySelector<HTMLElement>('.story')!;
+    const stage = document.querySelector<HTMLElement>('.stage')!;
+    let place: Place | undefined;
+    let move: ((place: Place) => void) | undefined;
+    trackChapters(story, (next) => {
+      place = next;
+      move?.(next);
+    });
+    // Tracking changes the height of the page, so a link to a chapter is followed again.
+    // Links to the sections of the earlier single page, such as #research, still work.
+    const target = location.hash.replace(/^#(chapter-)?/, '');
+    if (target) document.getElementById(`chapter-${target}`)?.scrollIntoView({ behavior: 'instant' });
+    createStage(stage, story)
+      .then((show) => {
+        move = show;
+        if (place) show(place);
+      })
+      .catch(() => stage.classList.add('is-static'));
+  }
+
+  // The scene reads its colours and sizes from the stylesheets. Safari can run this before they have loaded.
+  if (document.readyState === 'complete') start();
+  else addEventListener('load', start, { once: true });
 </script>
