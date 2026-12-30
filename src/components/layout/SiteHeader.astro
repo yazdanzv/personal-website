@@ -1,11 +1,13 @@
 ---
 import { profile } from '../../config/profile';
 import ThemeToggle from '../ui/ThemeToggle.astro';
+
+const isCurrent = (href: string) => (Astro.url.pathname.replace(/\/$/, '').endsWith(`/${href.replace('/', '')}`) ? 'page' : undefined);
 ---
 
 <header class="sticky top-0 z-50 border-b border-line/15 bg-surface-950/90 backdrop-blur-xl">
   <div class="page-shell flex min-h-20 items-center justify-between gap-5">
-    <a href={`${import.meta.env.BASE_URL}#home`} class="group flex min-h-11 min-w-0 items-center gap-3" aria-label={`${profile.name}, home`}>
+    <a href={`${import.meta.env.BASE_URL}`} class="group flex min-h-11 min-w-0 items-center gap-3" aria-label={`${profile.name}, home`}>
       <span class="flex h-9 w-9 shrink-0 items-center justify-center border border-accent-300/50 font-mono text-xs font-medium text-accent-300">YZ</span>
       <span class="min-w-0">
         <span class="block truncate text-sm font-semibold text-ink-100">{profile.name}</span>
@@ -15,7 +17,7 @@ import ThemeToggle from '../ui/ThemeToggle.astro';
 
     <nav class="hidden items-center gap-6 lg:flex" aria-label="Primary navigation">
       {profile.navigation.map((item) => (
-        <a href={`${import.meta.env.BASE_URL}${item.href}`} class="tap-target inline-flex items-center text-sm text-ink-300 transition hover:text-ink-100">{item.label}</a>
+        <a href={`${import.meta.env.BASE_URL}${item.href}`} aria-current={isCurrent(item.href)} class="tap-target inline-flex items-center text-sm text-ink-300 transition hover:text-ink-100">{item.label}</a>
       ))}
     </nav>
 
@@ -35,7 +37,7 @@ import ThemeToggle from '../ui/ThemeToggle.astro';
   <div id="mobile-navigation" data-mobile-menu class="border-t border-line/15 bg-surface-950 px-4 py-4 lg:hidden" hidden>
     <nav class="page-shell grid" aria-label="Mobile navigation">
       {profile.navigation.map((item, index) => (
-        <a href={`${import.meta.env.BASE_URL}${item.href}`} data-mobile-nav-link class="flex min-h-14 items-center justify-between border-b border-line/15 py-3 text-base text-ink-200">
+        <a href={`${import.meta.env.BASE_URL}${item.href}`} aria-current={isCurrent(item.href)} data-mobile-nav-link class="flex min-h-14 items-center justify-between border-b border-line/15 py-3 text-base text-ink-200">
           <span>{item.label}</span><span class="font-mono text-xs text-ink-400">0{index + 1}</span>
         </a>
       ))}

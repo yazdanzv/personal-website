@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Publications from '../components/sections/Publications.astro';
+import NextPage from '../components/layout/NextPage.astro';
+import { profile } from '../config/profile';
+import '../styles/cinema.css';
+---
+
+<BaseLayout cinematic title={`Research | ${profile.name}`} description="Seven published papers on efficient NLP, Persian sentiment analysis and healthcare AI.">
+  <div class="film-progress" aria-hidden="true"></div>
+  <Publications />
+  <NextPage href="engineering/" label="Engineering" />
+</BaseLayout>
+
+<script>
+  import '../scripts/cinema';
+</script>

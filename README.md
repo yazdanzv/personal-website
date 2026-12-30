@@ -2,18 +2,17 @@
 
 Research-led personal portfolio built with Astro, Tailwind CSS, and TypeScript.
 
-## Features
+## Structure
 
-- Restrained editorial design built around Yazdan's research and engineering work
-- System-aware light and dark themes with a manual theme switch
-- Authentic professional photography and responsive layouts
-- A primary publication case study backed by public venue, DOI, and citation evidence
-- Concise engineering notes focused on enterprise modernization and distributed systems
-- SEO metadata, Open Graph, Twitter cards, structured data, sitemap, and robots.txt
-- Current software-engineering résumé download
-- Contact form with persistent message storage via Supabase
-- Private inbox page for reviewing submitted messages
-- GitHub Pages deployment workflow
+- `/` is a scroll-driven scene. 15,600 blocks form a portrait, the 130-project platform, a language model, a career timeline and a greeting. The portrait is assembled by a real merge sort.
+- `/experience/`, `/research/`, `/engineering/`, `/about/` and `/contact/` hold the details.
+- `/admin/messages/` is the private inbox.
+
+The scene lives in `src/scripts/stage`: `shapes.ts` places the blocks, `renderer.ts` draws them with WebGL 2, and `index.ts` connects them to the scroll position. `public/portrait-blocks.png` holds the portrait as 120 × 130 pixels (red is brightness, green is the outline). Without WebGL the page shows a photograph, and with reduced motion it switches between still scenes.
+
+## Colours
+
+Palettes are defined in `src/config/palettes.ts`. Set `activePalette` to publish one. `npm run dev` shows a switcher for comparing them on any page.
 
 ## Content Source
 

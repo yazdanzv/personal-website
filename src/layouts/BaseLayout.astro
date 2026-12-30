@@ -4,6 +4,8 @@ import "../styles/global.css";
 import BackgroundEffects from '../components/layout/BackgroundEffects.astro';
 import Footer from '../components/layout/Footer.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
+import PaletteSwitcher from '../components/ui/PaletteSwitcher.astro';
+import { activePalette, paletteCss, palettes } from '../config/palettes';
 import { profile } from '../config/profile';
 
 interface Props {
@@ -21,6 +23,10 @@ const {
   robots = 'index,follow,max-image-preview:large',
   cinematic = false,
 } = Astro.props as Props;
+
+const preview = import.meta.env.DEV && cinematic;
+const palette = cinematic ? palettes.find((item) => item.id === activePalette) : undefined;
+const paletteStyles = paletteCss(preview ? palettes : palette ? [palette] : []);
 
 const resolveAssetPath = (value: string) => `${import.meta.env.BASE_URL}${value.replace(/^\/+/, '')}`;
 const resolveAssetUrl = (value: string) =>
@@ -83,14 +89,14 @@ const jsonLd = JSON.stringify(
 ---
 
 <!doctype html>
-<html lang="en" class="scroll-smooth bg-surface-950 text-ink-100">
+<html lang="en" data-palette={palette?.id} class="scroll-smooth bg-surface-950 text-ink-100">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content={cinematic ? "#f2efe8" : "#f5f2ea"} media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content={cinematic ? "#0c0c0c" : "#101312"} media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={palette?.light.bg ?? (cinematic ? "#f2efe8" : "#f5f2ea")} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={palette?.dark.bg ?? (cinematic ? "#0c0c0c" : "#101312")} media="(prefers-color-scheme: dark)" />
     <meta name="robots" content={robots} />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -121,10 +127,16 @@ const jsonLd = JSON.stringify(
         }
       })();
     </script>
+    {paletteStyles && <style is:inline set:html={paletteStyles}></style>}
+    {preview && (
+      <script is:inline>
+        document.documentElement.dataset.palette = new URLSearchParams(location.search).get('palette') ?? localStorage.getItem('palette-preview') ?? '';
+      </script>
+    )}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link
-      href={cinematic ? "https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" : "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"}
+      href={cinematic ? "https://fonts.googleapis.com/css2?family=Antonio:wght@400;500;600;700&family=Vazirmatn:wght@800&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" : "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"}
       rel="stylesheet"
     />
     <script type="application/ld+json" set:html={jsonLd} is:inline></script>
@@ -138,6 +150,7 @@ const jsonLd = JSON.stringify(
         <slot />
       </main>
       {!cinematic && <Footer />}
+      {preview && <PaletteSwitcher />}
     </div>
 
     <script type="module" is:inline>

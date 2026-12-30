@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Experience from '../components/sections/Experience.astro';
+import Skills from '../components/sections/Skills.astro';
+import NextPage from '../components/layout/NextPage.astro';
+import { profile } from '../config/profile';
+import '../styles/cinema.css';
+---
+
+<BaseLayout cinematic title={`Experience | ${profile.name}`} description="Roles, skills and production experience in enterprise Java, backend development and mentoring.">
+  <div class="film-progress" aria-hidden="true"></div>
+  <Experience />
+  <Skills />
+  <NextPage href="research/" label="Research" />
+</BaseLayout>
+
+<script>
+  import '../scripts/cinema';
+</script>

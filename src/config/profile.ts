@@ -65,11 +65,11 @@ export const profile = {
     cv: 'cv.pdf',
   },
   navigation: [
-    { label: 'Experience', href: '#experience' },
-    { label: 'Research', href: '#research' },
-    { label: 'Engineering', href: '#engineering' },
-    { label: 'About', href: '#about' },
-    { label: 'Contact', href: '#contact' },
+    { label: 'Experience', href: 'experience/' },
+    { label: 'Research', href: 'research/' },
+    { label: 'Engineering', href: 'engineering/' },
+    { label: 'About', href: 'about/' },
+    { label: 'Contact', href: 'contact/' },
   ] satisfies NavLink[],
   hero: {
     intro: 'I modernize enterprise software without breaking the workflows people already rely on.',

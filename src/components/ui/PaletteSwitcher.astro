@@ -1,0 +1,39 @@
+---
+// Development only: compare palettes on any page. The published one is set in config/palettes.ts.
+import { palettes } from '../../config/palettes';
+
+const options = [{ id: '', name: 'Original' }, ...palettes];
+---
+
+<details class="switcher">
+  <summary>Colours</summary>
+  <div role="group" aria-label="Preview colour palette">
+  {options.map((option) => <button type="button" data-palette-option={option.id} aria-pressed="false">{option.name}</button>)}
+  </div>
+</details>
+
+<style>
+  .switcher { position: fixed; z-index: 90; left: 12px; bottom: 12px; padding: 4px; border-radius: 10px; background: #fff; color: #111; box-shadow: 0 6px 24px rgb(0 0 0 / 0.35); font: 500 14px 'DM Sans', sans-serif; }
+  summary { min-height: 40px; padding: 0 14px; display: flex; align-items: center; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  @media (min-width: 901px) { .switcher div { display: flex; } }
+  @media (max-width: 900px) { .switcher { top: 76px; bottom: auto; z-index: 40; } .switcher button { display: block; width: 100%; text-align: left; } :global(astro-dev-toolbar) { display: none; } }
+  button { min-height: 40px; padding: 0 12px; border-radius: 7px; }
+  button[aria-pressed='true'] { background: #111; color: #fff; }
+</style>
+
+<script>
+  document.querySelector<HTMLDetailsElement>('.switcher')!.open = innerWidth > 900;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-palette-option]');
+  const apply = (id: string) => {
+    document.documentElement.dataset.palette = id;
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.paletteOption === id)));
+  };
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      localStorage.setItem('palette-preview', button.dataset.paletteOption!);
+      apply(button.dataset.paletteOption!);
+    }),
+  );
+  apply(document.documentElement.dataset.palette ?? '');
+</script>
