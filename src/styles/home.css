@@ -21,11 +21,11 @@ body>.relative>header nav a.is-here{color:rgb(var(--accent-300));}
 .copy h2{font-size:clamp(44px,min(6.2vw,11svh),112px);line-height:1;text-transform:uppercase;color:rgb(var(--ink-100));}
 .copy .lead{font-size:clamp(19px,min(1.65vw,3svh),27px);line-height:1.38;letter-spacing:-.012em;color:rgb(var(--ink-100));max-width:27em;text-wrap:pretty;}
 
-.contents{width:100%;}
-.contents a{display:grid;grid-template-columns:7.5em 1fr;gap:4px 18px;padding:11px 0;border-top:1px solid rgb(var(--line-rgb)/.22);text-decoration:none;}
-.contents b{font-weight:600;}
-.contents span{color:rgb(var(--ink-200));}
-.contents a:hover :is(b,span){color:rgb(var(--accent-300));}
+.overview{width:100%;}
+.overview a{display:grid;grid-template-columns:7.5em 1fr;gap:4px 18px;padding:11px 0;border-top:1px solid rgb(var(--line-rgb)/.22);text-decoration:none;}
+.overview b{font-weight:600;}
+.overview span{color:rgb(var(--ink-200));}
+.overview a:hover :is(b,span){color:rgb(var(--accent-300));}
 
 .chapter ol{width:100%;border-bottom:1px solid rgb(var(--line-rgb)/.22);}
 .chapter li[data-step]{border-top:1px solid rgb(var(--line-rgb)/.22);}
@@ -64,7 +64,7 @@ body>.relative>header nav a.is-here{color:rgb(var(--accent-300));}
   .copy h1{font-size:min(7vw,12svh);}
   .copy h2{font-size:min(5.4vw,10svh);}
   .chapter h3 button{min-height:38px;padding:6px 0;font-size:17px;}
-  .contents a,.copy dl div{padding:8px 0;}
+  .overview a,.copy dl div{padding:8px 0;}
 }
 
 /* Tall or very short screens show one item at a time. Items share one cell, so the text keeps its height. */
@@ -88,7 +88,7 @@ body>.relative>header nav a.is-here{color:rgb(var(--accent-300));}
   .chapter .intro{display:none;}
   .body p{padding-bottom:5px;}
   .body p:last-child{padding-bottom:0;}
-  .contents a{grid-template-columns:6.4em 1fr;gap:12px;padding:8px 0;font-size:15px;line-height:1.35;}
+  .overview a{grid-template-columns:6.4em 1fr;gap:12px;padding:8px 0;font-size:15px;line-height:1.35;}
   .copy dl div{grid-template-columns:6.4em 1fr;gap:12px;padding:7px 0;}
   .sort{display:none;}
   .anchors li{padding:4px 8px;font-size:14px;}
