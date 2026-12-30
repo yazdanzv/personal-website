@@ -18,8 +18,13 @@ const [team, collage] = workPhotos;
         <a class="text-link" href={asset('cv.pdf')} download="Yazdan-Zandiye-Vakili-Resume.pdf">Download résumé</a>
       </p>
     </div>
-    <div class="about-photo">
+    <div class="about-photo" data-portrait>
+      <canvas class="wall" aria-hidden="true"></canvas>
       <img src={asset(about.photo.src)} alt={profile.photo.alt} width={about.photo.width} height={about.photo.height} fetchpriority="high" />
+      <canvas class="build" aria-hidden="true"></canvas>
+      <script is:inline>
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.classList.add('is-building');
+      </script>
     </div>
   </div>
 </section>
@@ -54,3 +59,10 @@ const [team, collage] = workPhotos;
     <p>With the Workflow team in Vienna. Modernization is collaborative: architecture, shared context, code review and patient change all matter.</p>
   </div>
 </section>
+
+<script>
+  import { createPortrait } from '../../scripts/portrait';
+
+  const frame = document.querySelector<HTMLElement>('[data-portrait]')!;
+  createPortrait(frame).catch(() => frame.classList.remove('is-building'));
+</script>
