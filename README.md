@@ -21,6 +21,8 @@ All personal information lives in `src/config/profile.ts`.
 
 Update that file first when changing bio text, social links, education, experience, publications, or skills.
 
+Each entry in `engineeringCases` has an animated figure in `src/components/figures`. They are paired by order in `src/components/sections/EngineeringWork.astro`, so update that list when adding, removing, or reordering cases. Papers with an `illustration` appear as cards in the research section with their own animated figure.
+
 ## Local Development
 
 ```bash

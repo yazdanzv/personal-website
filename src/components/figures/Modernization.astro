@@ -1,0 +1,33 @@
+---
+import Box from './Box.astro';
+
+const layers = [
+  { name: 'Java', from: '11', to: '17' },
+  { name: 'Spring', from: '5.2', to: '5.3' },
+  { name: 'Hibernate', from: '5.1', to: '5.6' },
+  { name: 'Hibernate Search', from: '5', to: '6' },
+];
+const slab = { x: 158, w: 124, d: 124, h: 14 };
+---
+
+<svg viewBox="0 0 620 400">
+  {layers.map((layer, i) => {
+    const y = 334 - i * 58;
+    const delay = `--d:${i * 320}ms`;
+    return (
+      <g>
+        <Box {...slab} y={y} class="old a" style={`--x:-90px;--y:-38px;${delay}`} />
+        <Box {...slab} y={y} class="new b" style={`--x:90px;--y:38px;${delay}`} />
+        <path class="lead" d={`M288 ${y - 7}H306`} />
+        <text x="316" y={y}>{layer.name}</text>
+        <text class="big a" x="598" y={y + 6} text-anchor="end" style={delay}>{layer.from}</text>
+        <text class="big hot b" x="598" y={y + 6} text-anchor="end" style={delay}>{layer.to}</text>
+      </g>
+    );
+  })}
+  <Box {...slab} y={102} class="next" />
+  <path class="lead" d="M288 95H306" />
+  <text x="316" y="102">Hibernate</text>
+  <text class="big" x="598" y="108" text-anchor="end">6</text>
+  <text class="hint" x="316" y="60">next step</text>
+</svg>

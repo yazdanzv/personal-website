@@ -1,0 +1,41 @@
+---
+import Box from './Box.astro';
+import { iso } from './iso';
+
+const markets = [
+  { name: 'Germany', x: 106, own: [2] },
+  { name: 'Austria', x: 310, own: [1, 6, 7] },
+  { name: 'Switzerland', x: 514, own: [0, 5] },
+];
+const tiles = Array.from({ length: 12 }, (_, i) => iso((i % 4) * 26 - 39, Math.floor(i / 4) * 26 - 26, 8));
+const tile = { w: 19, d: 19, h: 8 };
+---
+
+<svg viewBox="0 0 620 400">
+  <g class="b">
+    <path class="lead" d="M310 142V188M106 230V188H514V230M310 188V230" />
+    {markets.map((market) => <path class="flow" d={`M310 142V188H${market.x}V230`} pathLength="100" />)}
+  </g>
+  <g class="b" style="--y:-26px">
+    <Box x={310} y={96} w={116} d={90} h={8} class="old" />
+    {tiles.map((t) => <Box x={310 + t.x} y={96 + t.y} {...tile} class="new" />)}
+    <text x="432" y="84">Shared</text>
+    <text class="hint" x="432" y="110">stored once</text>
+  </g>
+  {markets.map((market) => (
+    <g>
+      <Box x={market.x} y={274} w={106} d={82} h={8} class="old" />
+      {tiles.map((t, i) => {
+        const place = { x: market.x + t.x, y: 274 + t.y };
+        return market.own.includes(i) ? (
+          <Box {...place} {...tile} h={14} class="hotbox" />
+        ) : (
+          <Box {...place} {...tile} class="stale a" style={`--y:-46px;--d:${i * 45}ms`} />
+        );
+      })}
+      <text x={market.x} y="352" text-anchor="middle">{market.name}</text>
+      <text class="hint a" x={market.x} y="378" text-anchor="middle">12 texts</text>
+      <text class="hint hot b" x={market.x} y="378" text-anchor="middle" style="--d:600ms">{`${market.own.length} own`}</text>
+    </g>
+  ))}
+</svg>

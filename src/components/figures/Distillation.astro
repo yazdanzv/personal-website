@@ -1,0 +1,50 @@
+---
+import Box from './Box.astro';
+
+// Layer count, hidden size and parameters as published for each model. Block width follows hidden size.
+const original = { x: 62, layers: 12, hidden: 768 };
+const students = [
+  { name: 'DistilBERT', x: 186, layers: 6, hidden: 768, size: '66M' },
+  { name: 'TinyBERT', x: 314, layers: 4, hidden: 312, size: '14.5M' },
+  { name: 'MiniLM', x: 420, layers: 12, hidden: 384, size: '33M' },
+  { name: 'MobileBERT', x: 546, layers: 24, hidden: 512, size: '25M' },
+];
+const base = 268;
+const pitch = 9.4;
+const width = (hidden: number) => (hidden / 768) * 56;
+const start = 190;
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+---
+
+<svg viewBox="0 0 620 400">
+  <g class="move" style={`--x:${start - original.x}px`}>
+    {range(original.layers).map((i) => <Box x={original.x} y={base - i * pitch} w={width(original.hidden)} d={width(original.hidden)} h={6} class="old" />)}
+    <text x={original.x} y="318" text-anchor="middle">BERT</text>
+    <text class="big" x={original.x} y="358" text-anchor="middle">109M</text>
+    <text class="hint" x={original.x} y="385" text-anchor="middle">12 layers</text>
+  </g>
+  <g class="a">
+    <path class="lead" d="M262 214H322" />
+    <text x="334" y="196">The original</text>
+    <text class="hint" x="334" y="222">12 wide layers</text>
+    <text class="hint" x="334" y="246">109M parameters</text>
+  </g>
+  {students.map((student, s) => (
+    <g>
+      {range(student.layers).map((i) => (
+        <Box x={student.x} y={base - i * pitch} w={width(student.hidden)} d={width(student.hidden)} h={6} class="new b" style={`--x:${start - student.x}px;--d:${s * 260 + i * 22}ms`} />
+      ))}
+      <g class="b" style={`--d:${s * 260 + 500}ms`}>
+        <text x={student.x} y="318" text-anchor="middle">{student.name}</text>
+        <text class="big hot" x={student.x} y="358" text-anchor="middle">{student.size}</text>
+        <text class="hint" x={student.x} y="385" text-anchor="middle">{student.layers}<tspan class="unit"> layers</tspan></text>
+      </g>
+    </g>
+  ))}
+</svg>
+
+<style>
+  @media (max-width: 600px) {
+    .unit { display: none; }
+  }
+</style>

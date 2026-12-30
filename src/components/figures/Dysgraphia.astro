@@ -1,0 +1,54 @@
+---
+import Box from './Box.astro';
+
+// The four writing tasks and the five combinations in Figure 5 of the paper.
+const tasks = [
+  { id: 'D', name: 'Difficult word', look: 'hotbox', y: 84 },
+  { id: 'S', name: 'Sentence', look: 'new', y: 166 },
+  { id: 'M', name: 'Simple word', look: 'solid', y: 248 },
+  { id: 'P', name: 'Pseudo word', look: 'old', y: 330 },
+];
+const mixes = ['DMP', 'SMD', 'PMS', 'SPD', 'SPDM'];
+const row = (i: number) => 74 + i * 72;
+const source = { x: 46, w: 36, d: 36, h: 16 };
+const piece = { x: 318, w: 26, d: 26, h: 12 };
+const layers = [0, 1, 2, 3, 4];
+---
+
+<svg viewBox="0 0 620 400">
+  {tasks.map((task) => (
+    <g>
+      <Box {...source} y={task.y} class={task.look} />
+      <text class="hint" x="92" y={task.y - 3}>{task.name}</text>
+    </g>
+  ))}
+
+  {mixes.map((_, r) => <path class="lead" d={`M344 ${row(r) - 12}H390M428 ${row(r) - 12}H444V206H462`} />)}
+  {mixes.map((_, r) => <path class="flow b" d={`M344 ${row(r) - 12}H444V206H462`} pathLength="100" style="--d:1500ms" />)}
+
+  {mixes.map((mix, r) => (
+    <g>
+      {[...mix].map((id, i) => {
+        const task = tasks.find((t) => t.id === id)!;
+        const y = row(r) - i * piece.h;
+        return <Box {...piece} y={y} class={`${task.look} b`} style={`--x:${source.x - piece.x}px;--y:${task.y - y}px;--d:${r * 170 + i * 70}ms`} />;
+      })}
+      <Box x={409} y={row(r) - 6} w={19} d={19} h={12} class="old" />
+      <Box x={409} y={row(r) - 6} w={19} d={19} h={12} class="new b" style={`--d:${1000 + r * 90}ms`} />
+    </g>
+  ))}
+  <text x="409" y="28" text-anchor="middle">SVMs</text>
+
+  {layers.map((i) => (
+    <g>
+      <Box x={534} y={262 - i * 24} w={70} d={70} h={7} class="old" />
+      <Box x={534} y={262 - i * 24} w={70} d={70} h={7} class="new b" style={`--d:${1700 + i * 130}ms`} />
+    </g>
+  ))}
+  <text x="534" y="86" text-anchor="middle">5-layer</text>
+  <text x="534" y="110" text-anchor="middle">network</text>
+  <g class="b" style="--d:2350ms">
+    <text class="big hot" x="534" y="348" text-anchor="middle">99.68%</text>
+    <text class="hint" x="534" y="376" text-anchor="middle">accuracy</text>
+  </g>
+</svg>

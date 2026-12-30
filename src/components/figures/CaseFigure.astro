@@ -1,0 +1,53 @@
+---
+import '../../styles/figures.css';
+
+interface Props {
+  title: string;
+  states: string[];
+  captions: string[];
+}
+
+const { title, states, captions } = Astro.props;
+---
+
+<figure class="case-figure" data-case-figure data-state="b">
+  <div class="case-art" aria-hidden="true"><slot /></div>
+  <figcaption class="case-control">
+    <div role="group" aria-label={`${title}: choose a state`}>
+      {states.map((state, value) => <button type="button" data-show={value ? 'b' : 'a'} aria-pressed={value ? 'true' : 'false'}>{state}</button>)}
+    </div>
+    <div class="case-captions"><p class="caption-a">{captions[0]}</p><p class="caption-b">{captions[1]}</p></div>
+  </figcaption>
+</figure>
+
+<script>
+  const figures = document.querySelectorAll<HTMLElement>('[data-case-figure]');
+  const still = () => document.documentElement.classList.contains('reduced-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const show = (figure: HTMLElement, state: string) => {
+    figure.dataset.state = state;
+    figure.classList.toggle('is-playing', state === 'b');
+    figure.querySelectorAll<HTMLButtonElement>('[data-show]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.show === state)));
+  };
+
+  // Each figure plays once when it comes into view. After that only the visitor changes it.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        const figure = target.closest<HTMLElement>('[data-case-figure]')!;
+        const timer = window.setTimeout(() => show(figure, 'b'), still() ? 0 : 1500);
+        figure.addEventListener('click', () => clearTimeout(timer), { once: true });
+      }
+    },
+    { threshold: 0.65 },
+  );
+
+  figures.forEach((figure) => {
+    figure.querySelectorAll<HTMLButtonElement>('[data-show]').forEach((button) => button.addEventListener('click', () => show(figure, button.dataset.show!)));
+    if (still() || figure.getBoundingClientRect().top < innerHeight) return;
+    show(figure, 'a');
+    observer.observe(figure.querySelector('.case-art')!);
+  });
+</script>

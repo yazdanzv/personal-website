@@ -1,0 +1,55 @@
+---
+import Box from './Box.astro';
+import { iso } from './iso';
+
+// One tile for each percent of accuracy: 86 for BERT alone, 89 for the hybrid.
+const tiles = Array.from({ length: 100 }, (_, i) => {
+  const p = iso(Math.floor(i / 10) * 12 - 54, (i % 10) * 12 - 54);
+  return { x: 485 + p.x, y: 236 + p.y };
+});
+const tile = { w: 9, d: 9 };
+---
+
+<svg viewBox="0 0 620 400">
+  <path class="lead" d="M150 230H205M345 230H365" />
+  <path class="flow" d="M150 230H205" pathLength="100" />
+  <Box x={80} y={230} w={90} d={50} h={6} class="old" />
+  <text class="tweet" transform="matrix(1 .42 -1 .42 76 228)" text-anchor="middle" direction="rtl" lang="fa">خیلی خوب بود</text>
+  <text class="hint" x="12" y="176">tweet</text>
+
+  <g class="b">
+    <path class="lead" d="M80 200V92H132M224 92H275V180M80 262V326H132M224 326H275V262" />
+    <path class="flow" d="M80 200V92H132" pathLength="100" />
+    <path class="flow" d="M80 262V326H132" pathLength="100" />
+  </g>
+  <g class="b" style="--y:-24px;--d:150ms">
+    <Box x={178} y={92} w={46} d={46} h={24} class="new" />
+    <text x="178" y="38" text-anchor="middle">Naive Bayes</text>
+  </g>
+  <g class="b" style="--y:24px;--d:150ms">
+    <Box x={178} y={330} w={46} d={46} h={24} class="new" />
+    <text x="178" y="378" text-anchor="middle">Rules</text>
+  </g>
+
+  <Box x={275} y={230} w={70} d={70} h={46} class="new" />
+  <text x="352" y="286" text-anchor="end">BERT</text>
+  <Box x={261} y={184} w={15} d={15} h={15} class="hotbox b" style="--x:-83px;--y:-120px;--d:850ms" />
+  <Box x={289} y={184} w={15} d={15} h={15} class="hotbox b" style="--x:-111px;--y:120px;--d:850ms" />
+  <text class="hint hot b" x="292" y="142" style="--d:1300ms">2 hints</text>
+
+  {tiles.map((place, i) => (
+    i < 86 ? <Box {...place} {...tile} h={5} class="new" />
+    : <>
+        <Box {...place} {...tile} h={1} class="old" />
+        {i < 89 && <Box {...place} {...tile} h={14} class="hotbox b" style={`--y:-60px;--d:${1500 + (i - 86) * 220}ms`} />}
+      </>
+  ))}
+  <text class="big a" x="485" y="122" text-anchor="middle" style="--d:1500ms">86%</text>
+  <text class="big hot b" x="485" y="122" text-anchor="middle" style="--d:1700ms">89%</text>
+  <text class="hint" x="485" y="150" text-anchor="middle">accuracy</text>
+  <text class="hint" x="485" y="326" text-anchor="middle">1 tile = 1%</text>
+</svg>
+
+<style>
+  .tweet { font: 500 15px 'DM Sans', sans-serif; }
+</style>

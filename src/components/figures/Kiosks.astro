@@ -1,0 +1,48 @@
+---
+import Box from './Box.astro';
+import { iso } from './iso';
+
+const rows = [104, 214, 324];
+const stored = [4, 3, 5];
+const entries = stored.flatMap((count, kiosk) => Array.from({ length: count }, (_, n) => ({ x: 150 + n * 40, y: rows[kiosk] })));
+const server = { x: 494, y: 262 };
+// Twelve places in the server: two layers of three by two, drawn back to front.
+const places = Array.from({ length: 12 }, (_, i) => {
+  const p = iso(((i % 6) % 3) * 32 - 32, Math.floor((i % 6) / 3) * 34 - 17, Math.floor(i / 6) * 32 + 6);
+  return { x: server.x + p.x, y: server.y + p.y };
+});
+const screen = (y: number) =>
+  [[-14, 30], [14, 30], [14, 54], [-14, 54]].map(([sx, sz]) => iso(sx, 7, sz)).map((p) => `${58 + p.x},${y + p.y}`).join(' ');
+---
+
+<svg viewBox="0 0 620 400">
+  {rows.map((y) => <path class="lead" d={`M84 ${y}H362V214`} />)}
+  <path class="lead" d="M362 214H410" />
+  <g class="a">
+    <path class="gap" d="M362 124V150" />
+    <path class="cross" d="M354 129l16 16m0-16l-16 16" />
+    <path class="gap" d="M362 266V292" />
+    <path class="cross" d="M354 271l16 16m0-16l-16 16" />
+    <path class="gap" d="M374 214H400" />
+    <path class="cross" d="M379 206l16 16m0-16l-16 16" />
+    <text class="hint" x="374" y="92" text-anchor="middle">offline</text>
+  </g>
+  {rows.map((y) => <path class="flow b" d={`M84 ${y}H362V214H410`} pathLength="100" />)}
+  {rows.map((y) => (
+    <g>
+      <Box x={58} y={y} w={40} d={14} h={64} class="old" />
+      <polygon class="screen" points={screen(y)} />
+    </g>
+  ))}
+
+  <text x="494" y="112" text-anchor="middle">Server</text>
+  <Box {...server} w={118} d={88} h={2} class="old" />
+  {entries.map((from, i) => (
+    <Box x={places[i].x} y={places[i].y} w={22} d={22} h={22} class="new move" style={`--x:${from.x - places[i].x}px;--y:${from.y + 5 - places[i].y}px;--d:${i * 80}ms`} />
+  ))}
+  <Box {...server} w={118} d={88} h={80} class="glass" />
+  <g class="b" style="--d:1300ms;--x:-60px">
+    <Box x={350} y={376} w={22} d={22} h={22} class="stale" />
+    <text class="hint" x="384" y="374">duplicate dropped</text>
+  </g>
+</svg>

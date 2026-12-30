@@ -26,6 +26,8 @@ export interface PublicationEntry {
   approach?: string;
   contribution?: string;
   result?: string;
+  /** Animated figure shown with the paper. */
+  illustration?: 'distillation' | 'sentiment' | 'dysgraphia';
   figure?: {
     src: string;
     alt: string;
@@ -176,6 +178,7 @@ export const profile = {
       {
         title: 'Distilled BERT Model in Natural Language Processing',
         area: 'Primary research case · Model efficiency',
+        illustration: 'distillation',
         tone: 'red',
         indicator: 'Review paper',
         citationCount: 25,
@@ -202,6 +205,8 @@ export const profile = {
       },
       {
         title: 'Enhancing Sentiment Analysis of Persian Tweets: A Transformer-Based Approach', area: 'Persian NLP', tone: 'teal', indicator: 'Research project', citationCount: 12,
+        illustration: 'sentiment',
+        doiUrl: 'https://doi.org/10.1109/ICWR61162.2024.10533353',
         summary: 'A hybrid Persian sentiment model adds hints from Naive Bayes and rule-based analysis before BERT classification.',
         contribution: 'I contributed to the model design and directly to writing the paper.',
         result: 'The proposed model reported approximately 89% accuracy, compared with 86% for BERT alone.',
@@ -234,6 +239,8 @@ export const profile = {
         tags: ['Feature fusion'],
         citationCount: 3,
         indicator: 'Published',
+        illustration: 'dysgraphia',
+        result: 'The proposed model replaces soft voting with a five-layer neural network and reported 99.68% accuracy.',
         url: 'https://ieeexplore.ieee.org/document/11006233',
         figure: {
           src: '/research/dysgraphia-model.png',

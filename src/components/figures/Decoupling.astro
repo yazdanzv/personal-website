@@ -1,0 +1,33 @@
+---
+import Box from './Box.astro';
+---
+
+<svg viewBox="0 0 620 400">
+  <Box x={210} y={334} w={130} d={130} h={34} class="hotbox move" style="--y:-92px" />
+
+  <g class="a" style="--y:-20px">
+    <Box x={210} y={266} w={190} d={190} h={130} class="glass" />
+    <text x="210" y="38" text-anchor="middle">Vaadin 8 screens</text>
+  </g>
+
+  <g class="b" style="--d:350ms">
+    <path class="lead" d="M112 116V214M308 116V214M210 236V288" />
+    <path class="flow" d="M112 116V214" pathLength="100" />
+    <path class="flow" d="M308 116V214" pathLength="100" />
+  </g>
+  <Box x={210} y={224} w={190} d={130} h={8} class="new b" style="--x:-90px;--y:38px;--d:450ms" />
+  <Box x={112} y={116} w={84} d={84} h={18} class="old b" style="--y:-30px;--d:250ms" />
+  <Box x={308} y={116} w={84} d={84} h={18} class="new b" style="--y:-30px;--d:800ms" />
+  <g class="b" style="--d:800ms">
+    <text x="112" y="42" text-anchor="middle">Vaadin 8</text>
+    <text class="hot" x="308" y="42" text-anchor="middle">Vaadin 23</text>
+    <path class="lead" d="M374 220H414" />
+    <text x="424" y="216">UI-neutral</text>
+    <text x="424" y="242">contract</text>
+  </g>
+  <path class="lead move" d="M344 316H414" style="--y:-92px" />
+  <g class="move" style="--y:-92px">
+    <text x="424" y="312">HR-Expert</text>
+    <text class="hint" x="424" y="338">business logic</text>
+  </g>
+</svg>

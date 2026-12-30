@@ -1,0 +1,42 @@
+---
+import Box from './Box.astro';
+import { iso } from './iso';
+
+// Half-hour blocks for an example booking from 08:00 to 18:30.
+const kinds = [...Array(12).fill('work'), 'pause', ...Array(4).fill('work'), ...Array(4).fill('overtime')];
+const heights: Record<string, number> = { work: 24, pause: 1, overtime: 50 };
+const at = (i: number, track: number) => {
+  const p = iso(i * 19.5, track * 104);
+  return { x: 166 + p.x, y: 84 + p.y };
+};
+const pause = at(12, 1);
+---
+
+<svg viewBox="0 0 620 400">
+  <text x="166" y="42" text-anchor="middle">Booking</text>
+  {kinds.map((_, i) => <Box {...at(i, 0)} w={15} d={38} h={5} class="old" />)}
+  <text class="hint" x="222" y="74">08:00</text>
+  <text class="hint" x="612" y="226" text-anchor="end">18:30</text>
+
+  {kinds.map((kind, i) => {
+    const base = at(i, 1);
+    return (
+      <g>
+        <Box {...base} w={15} d={38} h={1} class="next" />
+        {kind !== 'pause' && <Box {...base} w={15} d={38} h={heights[kind]} class={`${kind === 'overtime' ? 'hotbox' : 'new'} b`} style={`--y:-34px;--d:${i * 60}ms`} />}
+      </g>
+    );
+  })}
+  <text x="24" y="190">Valuation</text>
+  <g class="b" style="--d:760ms">
+    <path class="lead" d={`M${pause.x - 6} ${pause.y + 14}V286`} />
+    <text class="hint" x={pause.x - 6} y="308" text-anchor="middle">pause</text>
+  </g>
+  <g class="b" style="--d:1300ms">
+    <text class="hint" x="496" y="318" text-anchor="middle">overtime</text>
+    <text class="big hot" x="24" y="346">8 h</text>
+    <text class="big hot" x="136" y="346">+ 2 h</text>
+    <text class="hint" x="24" y="376">work</text>
+    <text class="hint" x="136" y="376">overtime</text>
+  </g>
+</svg>

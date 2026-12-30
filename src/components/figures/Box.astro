@@ -1,0 +1,24 @@
+---
+import { iso } from './iso';
+
+interface Props {
+  /** Centre of the base. */
+  x: number;
+  y: number;
+  w: number;
+  d: number;
+  h: number;
+  class?: string;
+  style?: string;
+}
+
+const { x, y, w, d, h, class: className = '', style } = Astro.props;
+const face = (corners: [number, number, number][]) =>
+  corners.map(([cx, cy, cz]) => iso((cx * w) / 2, (cy * d) / 2, cz * h)).map((p) => `${(x + p.x).toFixed(1)},${(y + p.y).toFixed(1)}`).join(' ');
+---
+
+<g class={`box ${className}`} style={style}>
+  <polygon class="left" points={face([[-1, 1, 1], [1, 1, 1], [1, 1, 0], [-1, 1, 0]])} />
+  <polygon class="right" points={face([[1, 1, 1], [1, -1, 1], [1, -1, 0], [1, 1, 0]])} />
+  <polygon class="top" points={face([[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]])} />
+</g>
