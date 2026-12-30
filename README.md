@@ -8,7 +8,7 @@ Research-led personal portfolio built with Astro, Tailwind CSS, and TypeScript.
 - `/experience/`, `/research/`, `/engineering/`, `/about/` and `/contact/` hold the details.
 - `/admin/messages/` is the private inbox.
 
-The detail pages share `src/styles/pages.css`. The timeline on the about page comes from `about.path` in `src/config/profile.ts`. When Supabase is not configured, the contact form prepares an email instead of storing the message.
+The detail pages share `src/styles/pages.css`. Skills are listed once in `src/config/profile.ts`, with the company where each was used and a related project, and both the experience page and the home page read from that list. When Supabase is not configured, the contact form prepares an email instead of storing the message.
 
 The scene lives in `src/scripts/stage`: `shapes.ts` places the blocks, `renderer.ts` draws them with WebGL 2, `chapters.ts` follows the scroll position, and `index.ts` plays the matching step. The order of the engineering and paper steps there must match the lists in `src/pages/index.astro`. `public/portrait-blocks.png` holds the portrait as 120 × 130 pixels (red is brightness, green is the outline). Without WebGL the page shows a photograph, and with reduced motion it switches between still scenes.
 

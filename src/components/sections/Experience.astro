@@ -1,6 +1,7 @@
 ---
 import { profile, type ExperienceEntry } from '../../config/profile';
 import { asset, phrase, slug } from '../../lib/text';
+import Skills from './Skills.astro';
 
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const now = new Date();
@@ -78,18 +79,4 @@ const years = Array.from({ length: Math.floor(end / 12) - Math.floor(start / 12)
   </div>
 </section>
 
-<section class="page raised">
-  <div class="page-shell">
-    <h2 class="section-title">Skills</h2>
-    <p class="lead">Grouped by how I use them, not by level.</p>
-    <div class="skills">
-      {profile.skills.map((group) => (
-        <div>
-          <h3>{group.title}</h3>
-          <p>{group.description}</p>
-          <ul>{group.items.map((item) => <li>{item}</li>)}</ul>
-        </div>
-      ))}
-    </div>
-  </div>
-</section>
+<Skills />

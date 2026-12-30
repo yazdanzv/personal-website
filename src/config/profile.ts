@@ -36,7 +36,16 @@ export interface PublicationEntry {
     height: number;
   };
 }
-export interface SkillGroup { title: string; description?: string; items: string[]; tone: AccentTone; }
+export interface Skill {
+  name: string;
+  group: 'Languages' | 'Backend' | 'Data and messaging' | 'Frontend' | 'Delivery' | 'Design';
+  level: 'core' | 'production' | 'additional';
+  /** Companies from `experience` where it was used. */
+  usedAt?: string[];
+  note?: string;
+  /** Title of a related entry in `engineeringCases`. */
+  project?: string;
+}
 
 export const profile = {
   name: 'Yazdan Zandiye Vakili',
@@ -93,10 +102,10 @@ export const profile = {
   },
   engineeringPrinciple: {
     label: 'Working principle',
-    title: 'Modernize without breaking what already works.',
+    title: 'Controlled coexistence',
     paragraphs: [
-      'Modern systems rarely begin from zero. I favor evolutionary architecture: understand existing behavior, establish clean boundaries, and move the system forward without forcing every component to change at once.',
-      'I call this controlled coexistence. It is the recurring thread across my work with Java and Hibernate upgrades, distributed caching, UI migration, offline synchronization, and localization.',
+      'Modern systems rarely begin from zero. I first learn what the existing one does, then draw a clean boundary, then move one part at a time.',
+      'Old and new run side by side until the last part has moved. That way there is always a working system, and always a way back.',
     ],
   },
   engineeringCases: [
@@ -260,16 +269,45 @@ export const profile = {
     featured: [] as PublicationEntry[],
   },
   skills: [
-    { title: 'Core engineering', description: 'The areas at the center of my current professional work.', items: ['Java', 'Spring Boot', 'Spring Framework', 'Hibernate / JPA', 'REST APIs', 'SQL', 'Redis', 'Distributed Systems', 'System Design', 'Concurrent Programming', 'Performance Optimization'], tone: 'teal' },
-    { title: 'Production experience', description: 'Technologies used across professional delivery, maintenance, and integration work.', items: ['JavaScript', 'React', 'C#', 'ASP.NET', 'RabbitMQ', 'Docker', 'Jenkins', 'Linux', 'Git', 'Grafana', 'Python', 'Django'], tone: 'red' },
-    { title: 'Additional technologies', description: 'Useful supporting knowledge that I continue to develop.', items: ['AWS Fundamentals', 'Kafka', 'PostgreSQL', 'Microsoft SQL Server', 'Celery', 'HTML', 'CSS'], tone: 'sand' },
-  ] satisfies SkillGroup[],
+    { name: 'Java', group: 'Languages', level: 'core', usedAt: ['Workflow GmbH'], note: 'The language of the platform I work on, about 1.3 million lines. I contributed to its move from Java 11 to 17.', project: 'Platform modernization at scale' },
+    { name: 'SQL', group: 'Languages', level: 'core', usedAt: ['Workflow GmbH', 'Karyar College'], note: 'Behind the databases I work with, and part of what I taught.' },
+    { name: 'Python', group: 'Languages', level: 'production', usedAt: ['Karyar College'], note: 'I taught it in courses and workshops, including Pandas and NumPy.' },
+    { name: 'C#', group: 'Languages', level: 'production', usedAt: ['Tadbir Pardaz Company'], note: 'Backend services for financial and trading systems.' },
+    { name: 'JavaScript', group: 'Languages', level: 'production' },
+    { name: 'Spring Boot', group: 'Backend', level: 'core', usedAt: ['Workflow GmbH'], note: 'Part of the stack of the HR platform I work on.' },
+    { name: 'Spring Framework', group: 'Backend', level: 'core', usedAt: ['Workflow GmbH'], note: 'I worked on the upgrade from 5.2 to 5.3.', project: 'Platform modernization at scale' },
+    { name: 'Hibernate / JPA', group: 'Backend', level: 'core', usedAt: ['Workflow GmbH'], note: 'I worked on the upgrade from 5.1 to 5.6 and on preparing the platform for version 6.', project: 'Platform modernization at scale' },
+    { name: 'REST APIs', group: 'Backend', level: 'core', usedAt: ['Karyar College'], note: 'I guided student projects that built them.' },
+    { name: 'ASP.NET', group: 'Backend', level: 'production', usedAt: ['Tadbir Pardaz Company'], note: 'Microservices for financial and trading workflows.' },
+    { name: 'Django', group: 'Backend', level: 'production', usedAt: ['Karyar College'], note: 'I taught it and guided student projects.' },
+    { name: 'Celery', group: 'Backend', level: 'additional' },
+    { name: 'Redis', group: 'Data and messaging', level: 'core', usedAt: ['Workflow GmbH'], note: 'The shared cache between nodes. Its messages tell every node when a value is outdated.', project: 'Distributed caching' },
+    { name: 'Caffeine', group: 'Data and messaging', level: 'production', usedAt: ['Workflow GmbH'], note: 'The fast cache inside each node, in front of Redis.', project: 'Distributed caching' },
+    { name: 'PostgreSQL', group: 'Data and messaging', level: 'additional', usedAt: ['Workflow GmbH'], note: 'One of the databases the platform runs on.' },
+    { name: 'Microsoft SQL Server', group: 'Data and messaging', level: 'additional', usedAt: ['Workflow GmbH'], note: 'One of the databases the platform runs on.' },
+    { name: 'RabbitMQ', group: 'Data and messaging', level: 'production', usedAt: ['Tadbir Pardaz Company'], note: 'Reliable asynchronous communication between services.' },
+    { name: 'Kafka', group: 'Data and messaging', level: 'additional' },
+    { name: 'Vaadin', group: 'Frontend', level: 'production', usedAt: ['Workflow GmbH'], note: 'I separate business logic from Vaadin 8 screens and move functionality to Vaadin 23.', project: 'UI decoupling & Vaadin migration' },
+    { name: 'React', group: 'Frontend', level: 'production' },
+    { name: 'HTML', group: 'Frontend', level: 'additional' },
+    { name: 'CSS', group: 'Frontend', level: 'additional' },
+    { name: 'Docker', group: 'Delivery', level: 'production', usedAt: ['Workflow GmbH'], note: 'Part of the tooling around the platform.' },
+    { name: 'Jenkins', group: 'Delivery', level: 'production', usedAt: ['Workflow GmbH'], note: 'Part of the tooling around the platform.' },
+    { name: 'Grafana', group: 'Delivery', level: 'production', usedAt: ['Workflow GmbH'], note: 'Part of the tooling around the platform.' },
+    { name: 'Linux', group: 'Delivery', level: 'production' },
+    { name: 'Git', group: 'Delivery', level: 'production' },
+    { name: 'AWS Fundamentals', group: 'Delivery', level: 'additional' },
+    { name: 'Distributed Systems', group: 'Design', level: 'core', usedAt: ['Workflow GmbH'], note: 'Keeping caches on several nodes consistent, and kiosks working through network outages.', project: 'Distributed caching' },
+    { name: 'System Design', group: 'Design', level: 'core', usedAt: ['Workflow GmbH'], note: 'Designs that let old and new parts run side by side during a migration.', project: 'UI decoupling & Vaadin migration' },
+    { name: 'Concurrent Programming', group: 'Design', level: 'core' },
+    { name: 'Performance Optimization', group: 'Design', level: 'core' },
+  ] satisfies Skill[] as Skill[],
   education: [{ institution: 'University of Tehran', degree: 'Bachelor of Computer Science', period: 'Sep 2018 – Jan 2024', location: 'Tehran, Iran' }],
   achievements: [{ title: 'Faculty of Engineering Top Student of the Year', year: 'Sep 2019', detail: 'The FOE Award', tone: 'sand', href: '/FOE_merged.pdf', linkLabel: 'View certificate', download: true }],
   languages: [
-    { language: 'Persian', greeting: 'سلام', detail: 'Native', tone: 'teal' },
-    { language: 'English', greeting: 'Hello', detail: 'Professional · IELTS 8.0', tone: 'red', href: '/IELTS.png', linkLabel: 'View certificate', download: true },
-    { language: 'German', greeting: 'Servus', detail: 'A2 · Elementary', tone: 'sand' },
+    { language: 'Persian', detail: 'Native', tone: 'teal' },
+    { language: 'English', detail: 'Professional · IELTS 8.0', tone: 'red', href: '/IELTS.png', linkLabel: 'View certificate', download: true },
+    { language: 'German', detail: 'A2 · Elementary', tone: 'sand' },
   ],
   about: {
     title: 'Engineering, with a research habit.',
@@ -278,13 +316,15 @@ export const profile = {
       'I am a Vienna-based full-stack engineer focused on modernizing mature enterprise software in deliberate, reliable steps.',
       'Research taught me to compare alternatives, state assumptions, and treat evaluation as part of design.',
     ],
-    path: [
-      { year: '2018', place: 'Tehran', title: 'Started computer science', text: 'I began my bachelor’s degree at the University of Tehran.' },
-      { year: '2019', place: 'Tehran', title: 'Top Student of the Year', text: 'I received the award of the Faculty of Engineering.', link: { label: 'View certificate', href: '/FOE_merged.pdf' } },
-      { year: '2020', place: 'Tehran', title: 'Began teaching', text: 'Next to my studies I mentored programming students at Karyar College and reviewed their code.' },
-      { year: '2022', place: 'Tehran', title: 'First backend role', text: 'At Tadbir Pardaz I built services for financial and trading workflows, part-time.' },
-      { year: '2024', place: 'Vienna', title: 'Degree, thesis paper and a new city', text: 'I finished my degree, published my thesis research and joined Workflow in Vienna, first as an intern.' },
-      { year: 'Now', place: 'Vienna', title: 'Software engineer at Workflow', text: 'I modernize a large Java platform while its users keep working with it.' },
+    photo: { src: '/about-portrait.webp', width: 800, height: 800 },
+    stories: [
+      { title: 'I like to teach', text: 'I ran workshops on Python, Pandas, NumPy, socket programming and object-oriented programming. The goal was that students could solve the next problem on their own.' },
+      { title: 'I write things down', text: 'At Tadbir Pardaz I set up the documentation for the code and the system, to make working together and maintaining it easier.' },
+      { title: 'One course led to research', text: 'It began with an information-retrieval course during my bachelor’s degree. My thesis research then became my most cited paper.' },
+    ],
+    certificates: [
+      { title: 'Top Student of the Year', text: 'Faculty of Engineering, University of Tehran, 2019', href: '/FOE_merged.pdf' },
+      { title: 'IELTS 8.0', text: 'English, overall band score', href: '/IELTS.png' },
     ],
   },
   contact: {

@@ -1,6 +1,6 @@
 ---
 import Chapter, { type Item } from '../components/home/Chapter.astro';
-import { profile, type ExperienceEntry, type PublicationEntry } from '../config/profile';
+import { profile, type ExperienceEntry, type PublicationEntry, type Skill } from '../config/profile';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/cinema.css';
 import '../styles/home.css';
@@ -44,6 +44,7 @@ const research = publications
     result: paper.illustration === 'distillation' ? paper.contribution : paper.result,
   })) satisfies Item[];
 const stats = Object.fromEntries(profile.publications.stats.map((stat) => [stat.label, stat.value]));
+const skillNames = (level: Skill['level']) => profile.skills.filter((skill) => skill.level === level).slice(0, 8).map((skill) => skill.name).join(', ');
 const level = (detail: string) => {
   const [first = ''] = detail.split(' · ');
   return /\d/.test(first) ? first : first.toLowerCase();
@@ -91,8 +92,8 @@ const contents = [
         <p>{profile.about.paragraphs[0]}</p>
         <p class="extra">{profile.about.paragraphs[1]}</p>
         <dl>
-          <div><dt>Core skills</dt><dd>{profile.skills[0].items.slice(0, 8).join(', ')}</dd></div>
-          <div class="extra"><dt>Also used at work</dt><dd>{profile.skills[1].items.slice(0, 8).join(', ')}</dd></div>
+          <div><dt>Core skills</dt><dd>{skillNames('core')}</dd></div>
+          <div class="extra"><dt>Also used at work</dt><dd>{skillNames('production')}</dd></div>
           <div><dt>Education</dt><dd>{school.degree}, {school.institution}</dd></div>
           <div><dt>Languages</dt><dd>{languages}</dd></div>
         </dl>
