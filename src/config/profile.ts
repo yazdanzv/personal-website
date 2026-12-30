@@ -267,9 +267,9 @@ export const profile = {
   education: [{ institution: 'University of Tehran', degree: 'Bachelor of Computer Science', period: 'Sep 2018 – Jan 2024', location: 'Tehran, Iran' }],
   achievements: [{ title: 'Faculty of Engineering Top Student of the Year', year: 'Sep 2019', detail: 'The FOE Award', tone: 'sand', href: '/FOE_merged.pdf', linkLabel: 'View certificate', download: true }],
   languages: [
-    { language: 'Persian', detail: 'Native', tone: 'teal' },
-    { language: 'English', detail: 'Professional · IELTS 8.0', tone: 'red', href: '/IELTS.png', linkLabel: 'View certificate', download: true },
-    { language: 'German', detail: 'A2 · Elementary', tone: 'sand' },
+    { language: 'Persian', greeting: 'سلام', detail: 'Native', tone: 'teal' },
+    { language: 'English', greeting: 'Hello', detail: 'Professional · IELTS 8.0', tone: 'red', href: '/IELTS.png', linkLabel: 'View certificate', download: true },
+    { language: 'German', greeting: 'Servus', detail: 'A2 · Elementary', tone: 'sand' },
   ],
   about: {
     title: 'Engineering, with a research habit.',
@@ -277,13 +277,18 @@ export const profile = {
     paragraphs: [
       'I am a Vienna-based full-stack engineer focused on modernizing mature enterprise software in deliberate, reliable steps.',
       'Research taught me to compare alternatives, state assumptions, and treat evaluation as part of design.',
-      'I am drawn to systems with history, constraints, and a difficult next step.',
     ],
-    metrics: [], cards: [],
+    path: [
+      { year: '2018', place: 'Tehran', title: 'Started computer science', text: 'I began my bachelor’s degree at the University of Tehran.' },
+      { year: '2019', place: 'Tehran', title: 'Top Student of the Year', text: 'I received the award of the Faculty of Engineering.', link: { label: 'View certificate', href: '/FOE_merged.pdf' } },
+      { year: '2020', place: 'Tehran', title: 'Began teaching', text: 'Next to my studies I mentored programming students at Karyar College and reviewed their code.' },
+      { year: '2022', place: 'Tehran', title: 'First backend role', text: 'At Tadbir Pardaz I built services for financial and trading workflows, part-time.' },
+      { year: '2024', place: 'Vienna', title: 'Degree, thesis paper and a new city', text: 'I finished my degree, published my thesis research and joined Workflow in Vienna, first as an intern.' },
+      { year: 'Now', place: 'Vienna', title: 'Software engineer at Workflow', text: 'I modernize a large Java platform while its users keep working with it.' },
+    ],
   },
-  researchInterests: [],
   contact: {
-    summary: 'Open to relevant full-stack, backend, Java, platform, distributed-systems, and research-informed AI/ML roles—primarily in Vienna, and selectively elsewhere in Austria and Europe.',
+    summary: 'Open to relevant full-stack, backend, Java, platform, distributed-systems, and research-informed AI/ML roles, primarily in Vienna and selectively elsewhere in Austria and Europe.',
     socials: [
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/yazdanzv/', icon: 'linkedin' },
       { label: 'GitHub', href: 'https://github.com/yazdanzv', icon: 'github' },

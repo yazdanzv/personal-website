@@ -2,6 +2,7 @@
 import { profile } from '../../config/profile';
 import type { PublicationEntry } from '../../config/profile';
 import { icons } from '../../lib/icons';
+import { asset, phrase } from '../../lib/text';
 import CaseFigure from '../figures/CaseFigure.astro';
 import Distillation from '../figures/Distillation.astro';
 import Dysgraphia from '../figures/Dysgraphia.astro';
@@ -13,173 +14,84 @@ const illustrations = {
   dysgraphia: { Figure: Dysgraphia, states: ['Features', 'Fusion'], captions: ['Handwriting features come from four writing tasks.', 'After regularization, every set of three and the full set train their own classifier. A neural network combines the five answers.'] },
 };
 
-const primaryPaper = profile.research.featured[0];
-const secondaryPapers: PublicationEntry[] = [
-  ...profile.research.featured.slice(1),
-  ...profile.research.all,
-];
-const visibleSecondary = secondaryPapers.filter((paper) => paper.illustration);
-const { Figure: PrimaryFigure, ...primaryIllustration } = illustrations[primaryPaper.illustration];
-const additionalSecondary = secondaryPapers.filter((paper) => !visibleSecondary.includes(paper));
-const resolveAssetUrl = (value: string) => `${import.meta.env.BASE_URL}${value.replace(/^\/+/, '')}`;
+const papers: PublicationEntry[] = [...profile.research.featured, ...profile.research.all];
+const selected = papers.filter((paper) => paper.illustration);
+const others = papers.filter((paper) => !paper.illustration);
+
+const status = (paper: PublicationEntry) => {
+  if (paper.indicator === 'Submitted') return 'Submitted';
+  return paper.citationCount ? `${paper.citationCount} citations` : 'Published';
+};
+const facts = (paper: PublicationEntry) =>
+  [
+    { term: 'Problem', text: paper.problem },
+    { term: 'Approach', text: paper.approach },
+    { term: 'My part', text: paper.contribution },
+    { term: 'Result', text: paper.result },
+  ].filter((fact) => fact.text);
+const links = (paper: PublicationEntry) =>
+  [
+    { label: 'Read paper', href: paper.url },
+    { label: 'DOI', href: paper.doiUrl },
+    { label: 'Paper figure', href: paper.figure && asset(paper.figure.src) },
+  ].filter((link) => link.href);
 ---
 
-<section id="research" class="section-rule py-20 md:py-28">
+<section class="page research">
   <div class="page-shell">
-    <header class="grid gap-6 lg:grid-cols-[0.35fr_1fr]" data-reveal>
-      <p class="section-index">Research</p>
+    <header class="page-head">
       <div>
-        <h1 class="max-w-4xl text-balance text-4xl font-medium leading-tight text-ink-100 md:text-6xl">
-          Research, with evidence.
-        </h1>
-        <p class="mt-6 max-w-3xl text-lg leading-8 text-ink-300">{profile.research.intro}</p>
-        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-          {profile.publications.stats.map((stat) => (
-            <span><strong class="font-mono font-medium text-ink-100">{stat.value}</strong> <span class="text-ink-300">{stat.label}</span></span>
-          ))}
-          <a href={profile.links.scholar} target="_blank" rel="noreferrer" class="tap-target inline-flex items-center border-b border-accent-300/50 text-accent-300">
-            Google Scholar
-          </a>
-        </div>
+        <h1>Research</h1>
+        <p class="lead">{profile.research.intro}</p>
+      </div>
+      <div class="scholar">
+        <dl>{profile.publications.stats.map((stat) => <div><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}</dl>
+        <a class="button" href={profile.links.scholar} target="_blank" rel="noreferrer">Google Scholar profile</a>
       </div>
     </header>
 
-    <article class="editorial-panel mt-14 overflow-hidden" data-reveal>
-      <div class="grid lg:grid-cols-[0.78fr_1.22fr]">
-        <div class="border-b border-line/20 bg-paper p-6 text-surface-950 md:p-9 lg:border-b-0 lg:border-r">
-          <p class="font-mono text-xs uppercase tracking-[0.13em]">Primary research case</p>
-          <p class="mt-8 font-mono text-6xl font-medium leading-none md:text-8xl">{primaryPaper.citationCount}</p>
-          <p class="mt-3 max-w-xs text-sm leading-6">Google Scholar citations</p>
-
-          <dl class="mt-10 grid gap-5 border-t border-surface-950/25 pt-6 text-sm leading-6">
-            <div>
-              <dt class="font-mono text-xs uppercase tracking-[0.12em]">Published</dt>
-              <dd class="mt-1">{primaryPaper.year} · {primaryPaper.venue}</dd>
+    <h2 class="section-title">Selected papers</h2>
+    <div class="papers">
+      {selected.map((paper) => {
+        const { Figure, ...illustration } = illustrations[paper.illustration!];
+        return (
+          <article class="paper">
+            <div class="paper-head">
+              <h3>{paper.title}</h3>
+              <p class="paper-meta">
+                <b>{status(paper)}</b>
+                {paper.authorRole && <span>{phrase(paper.authorRole)}</span>}
+                {paper.venue && <span>{paper.venue}, {paper.year}</span>}
+              </p>
             </div>
-            <div>
-              <dt class="font-mono text-xs uppercase tracking-[0.12em]">Role</dt>
-              <dd class="mt-1">{primaryPaper.authorRole}</dd>
-            </div>
-            <div>
-              <dt class="font-mono text-xs uppercase tracking-[0.12em]">Record</dt>
-              <dd class="mt-1">Pages {primaryPaper.pages} · DOI {primaryPaper.doi}</dd>
-            </div>
-          </dl>
-        </div>
-
-        <div class="min-w-0 p-6 md:p-9 lg:p-12">
-          <p class="font-mono text-xs uppercase tracking-[0.13em] text-signal">Highest-cited publication</p>
-          <h3 class="mt-5 max-w-3xl text-balance text-3xl font-medium leading-tight text-ink-100 md:text-5xl">
-            {primaryPaper.title}
-          </h3>
-          <p class="mt-5 max-w-3xl text-base leading-8 text-ink-300">{primaryPaper.summary}</p>
-
-          <CaseFigure title={primaryPaper.title} {...primaryIllustration}><PrimaryFigure /></CaseFigure>
-
-          <dl class="mt-8 grid gap-6 border-t border-line/20 pt-7 sm:grid-cols-2">
-            <div>
-              <dt class="font-mono text-xs uppercase tracking-[0.13em] text-accent-300">Problem</dt>
-              <dd class="mt-3 text-sm leading-7 text-ink-200">{primaryPaper.problem}</dd>
-            </div>
-            <div>
-              <dt class="font-mono text-xs uppercase tracking-[0.13em] text-accent-300">Approach</dt>
-              <dd class="mt-3 text-sm leading-7 text-ink-200">{primaryPaper.approach}</dd>
-            </div>
-            <div>
-              <dt class="font-mono text-xs uppercase tracking-[0.13em] text-accent-300">Contribution</dt>
-              <dd class="mt-3 text-sm leading-7 text-ink-200">{primaryPaper.contribution}</dd>
-            </div>
-            <div>
-              <dt class="font-mono text-xs uppercase tracking-[0.13em] text-accent-300">Results / impact</dt>
-              <dd class="mt-3 text-sm leading-7 text-ink-200">{primaryPaper.result}</dd>
-            </div>
-          </dl>
-
-          <div class="paper-links paper-links-four">
-            <a href={primaryPaper.url} target="_blank" rel="noreferrer" class="tap-target inline-flex items-center gap-2 border-b border-line/35 text-ink-100 transition hover:border-accent-300 hover:text-accent-300">
-              <span>IEEE Xplore</span><span class="size-4" set:html={icons.external}></span>
-            </a>
-            <a href={primaryPaper.doiUrl} target="_blank" rel="noreferrer" class="tap-target inline-flex items-center gap-2 border-b border-line/35 text-ink-100 transition hover:border-accent-300 hover:text-accent-300">
-              <span>DOI</span><span class="size-4" set:html={icons.external}></span>
-            </a>
-            <a href={profile.links.scholar} target="_blank" rel="noreferrer" class="tap-target inline-flex items-center gap-2 border-b border-line/35 text-ink-100 transition hover:border-accent-300 hover:text-accent-300">
-              <span>Google Scholar</span><span class="size-4" set:html={icons.external}></span>
-            </a>
-            {primaryPaper.figure && (
-              <a href={resolveAssetUrl(primaryPaper.figure.src)} target="_blank" rel="noreferrer" aria-label={`Paper figure: ${primaryPaper.figure.caption}`} class="tap-target inline-flex items-center gap-2 border-b border-line/35 text-ink-100 transition hover:border-accent-300 hover:text-accent-300">
-                <span>Paper figure</span><span class="size-4" set:html={icons.external}></span>
-              </a>
-            )}
-          </div>
-        </div>
-      </div>
-    </article>
-
-    <div class="mt-14">
-      <div class="flex flex-col gap-3 border-b border-line/20 pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p class="section-index">Secondary research</p>
-          <h3 class="mt-3 text-3xl font-medium text-ink-100 md:text-4xl">More publications</h3>
-        </div>
-        <p class="max-w-md text-sm leading-6 text-ink-300">Additional work across Persian NLP, healthcare AI, speech, biomedical machine learning, and graph learning.</p>
-      </div>
-
-      <div class="grid min-w-0 gap-px border-x border-b border-line/20 bg-line/20 md:grid-cols-2">
-        {visibleSecondary.map((paper) => {
-          const { Figure, ...illustration } = illustrations[paper.illustration!];
-          const links = [
-            paper.url && { label: 'Read paper', href: paper.url },
-            paper.figure ? { label: 'Paper figure', href: resolveAssetUrl(paper.figure.src), description: paper.figure.caption } : paper.doiUrl && { label: 'DOI', href: paper.doiUrl },
-          ].filter((link) => !!link);
-          return (
-          <article class="paper-card min-w-0 bg-surface-950 p-6 md:p-8">
-            <div class="flex flex-wrap items-center justify-between gap-3 text-sm">
-              <p class="font-mono text-xs uppercase tracking-[0.12em] text-accent-300">{paper.area}</p>
-              <p class="text-ink-300">{paper.citationCount} citations</p>
-            </div>
-            <h4 class="mt-5 text-2xl font-medium leading-tight text-ink-100">{paper.title}</h4>
-            <p class="mt-4 text-sm leading-7 text-ink-300">{paper.summary}</p>
             <CaseFigure title={paper.title} {...illustration}><Figure /></CaseFigure>
-            {paper.result && <p class="border-l-2 border-signal pl-4 text-sm leading-7 text-ink-200">{paper.result}</p>}
-            <div class="paper-links">
-              {links.map((link) => (
-                <a href={link.href} target="_blank" rel="noreferrer" aria-label={'description' in link ? `${link.label}: ${link.description}` : `${link.label}: ${paper.title}`} class="tap-target inline-flex items-center gap-2">
-                  <span>{link.label}</span><span class="size-4" set:html={icons.external}></span>
-                </a>
-              ))}
+            <div class="paper-text">
+              <p>{paper.summary}</p>
+              <dl class="facts">{facts(paper).map((fact) => <div><dt>{fact.term}</dt><dd>{fact.text}</dd></div>)}</dl>
+              <div class="paper-links">
+                {links(paper).map((link) => (
+                  <a href={link.href} target="_blank" rel="noreferrer" aria-label={`${link.label}: ${paper.title}`}>
+                    <span>{link.label}</span><span class="size-4" set:html={icons.external}></span>
+                  </a>
+                ))}
+              </div>
             </div>
           </article>
-          );
-        })}
-      </div>
-
-      <details class="group border-x border-b border-line/20">
-        <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-5 px-5 py-4 text-left marker:hidden md:px-8">
-          <span class="font-medium text-ink-100">Complete publication list</span>
-          <span class="font-mono text-xs text-accent-300 group-open:hidden">Show {additionalSecondary.length} more +</span>
-          <span class="hidden font-mono text-xs text-accent-300 group-open:inline">Hide papers −</span>
-        </summary>
-        <div class="border-t border-line/20 px-5 md:px-8">
-          {additionalSecondary.map((paper, index) => (
-            <article class="grid min-w-0 gap-3 border-b border-line/15 py-6 last:border-b-0 md:grid-cols-[3rem_1fr_auto] md:items-start">
-              <span class="font-mono text-xs text-ink-400">{String(index + visibleSecondary.length + 2).padStart(2, '0')}</span>
-              <div class="min-w-0">
-                <h4 class="text-lg font-medium text-ink-100">{paper.title}</h4>
-                <p class="mt-2 text-sm text-ink-300">{paper.area} · {paper.indicator}</p>
-                <p class="mt-3 text-sm leading-6 text-ink-300">{paper.summary}</p>
-              </div>
-              <div class="paper-row-end text-sm text-ink-300">
-                <span>{paper.citationCount} citations</span>
-                {paper.url ? (
-                  <a href={paper.url} target="_blank" rel="noreferrer" class="tap-target inline-flex items-center text-accent-300">Open paper</a>
-                ) : (
-                  <span>{paper.ctaLabel}</span>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-      </details>
+        );
+      })}
     </div>
+
+    <h2 class="section-title">More papers</h2>
+    <ol class="paper-list" style={`counter-reset:paper ${selected.length}`}>
+      {others.map((paper) => (
+        <li>
+          <div>
+            <h3>{paper.url ? <a href={paper.url} target="_blank" rel="noreferrer">{paper.title}</a> : paper.title}</h3>
+            <p>{paper.summary}</p>
+          </div>
+          <p class="paper-side"><b>{status(paper)}</b><span>{paper.area}</span></p>
+        </li>
+      ))}
+    </ol>
   </div>
 </section>

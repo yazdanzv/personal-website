@@ -1,21 +1,77 @@
 ---
 import { profile } from '../../config/profile';
+import { asset, phrase } from '../../lib/text';
+
+const { about, engineeringPrinciple: principle, workPhotos } = profile;
+const [team, collage] = workPhotos;
+const school = profile.education[0];
 ---
 
-<section id="about" class="section-rule py-20 md:py-28">
-  <div class="page-shell grid gap-10 lg:grid-cols-[0.35fr_1fr]">
-    <p class="section-index" data-reveal>About</p>
-    <div data-reveal>
-      <h1 class="max-w-4xl text-balance text-4xl font-medium text-ink-100 md:text-6xl">{profile.about.title}</h1>
-      <p class="mt-6 max-w-3xl text-xl leading-8 text-accent-300">{profile.about.subtitle}</p>
-      <div class="mt-10 grid gap-6 border-t border-line/20 pt-8 md:grid-cols-3">
-        {profile.about.paragraphs.map((paragraph, index) => (
-          <div>
-            <span class="font-mono text-[10px] text-ink-400">0{index + 1}</span>
-            <p class="mt-4 text-base leading-8 text-ink-300">{paragraph}</p>
-          </div>
-        ))}
-      </div>
+<section class="page about-intro">
+  <div class="page-shell">
+    <div class="about-text">
+      <h1>{about.title}</h1>
+      <p class="lead">{about.subtitle}</p>
+      {about.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      <p class="actions">
+        <a class="button" href={asset('cv.pdf')} download="Yazdan-Zandiye-Vakili-Resume.pdf">Download résumé</a>
+        <a class="text-link" href={asset('contact/')}>Contact me</a>
+      </p>
     </div>
+    <div class="about-photo">
+      <img src={asset('portrait.webp')} alt={profile.photo.alt} width="720" height="780" fetchpriority="high" />
+    </div>
+  </div>
+</section>
+
+<section class="page raised">
+  <div class="page-shell">
+    <h2 class="section-title">From Tehran to Vienna</h2>
+    <ol class="path">
+      {about.path.map((stop) => (
+        <li>
+          <p class="path-year">{stop.year}</p>
+          <div>
+            <h3>{stop.title}</h3>
+            <p>{stop.text}</p>
+            {'link' in stop && <a class="text-link" href={asset(stop.link.href)} target="_blank" rel="noreferrer">{stop.link.label}</a>}
+          </div>
+          <p class="path-place">{stop.place}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<section class="page">
+  <div class="page-shell principle">
+    <h2 class="section-title">{principle.title}</h2>
+    <div>{principle.paragraphs.map((paragraph) => <p>{paragraph}</p>)}</div>
+  </div>
+  <div class="page-shell team">
+    <figure data-rise>
+      <a href={asset(team.src)} target="_blank" rel="noreferrer" aria-label="Open the team photograph at full size"><img src={asset(team.src)} alt={team.alt} width="2048" height="1365" loading="lazy" /></a>
+    </figure>
+    <figure data-rise>
+      <a href={asset(collage.src)} target="_blank" rel="noreferrer" aria-label="Open the team activities collage at full size"><img src={asset(collage.src)} alt={collage.alt} width="1080" height="1350" loading="lazy" /></a>
+    </figure>
+    <p>With the Workflow team in Vienna. Modernization is collaborative: architecture, shared context, code review and patient change all matter.</p>
+  </div>
+</section>
+
+<section class="page raised">
+  <div class="page-shell">
+    <h2 class="section-title">Languages and education</h2>
+    <ul class="languages">
+      {profile.languages.map((item) => (
+        <li>
+          <p class="greeting" lang={{ Persian: 'fa', English: 'en', German: 'de' }[item.language]}>{item.greeting}</p>
+          <h3>{item.language}</h3>
+          <p>{phrase(item.detail)}</p>
+          {'href' in item && <a class="text-link" href={asset(item.href)} target="_blank" rel="noreferrer">{item.linkLabel}</a>}
+        </li>
+      ))}
+    </ul>
+    <p class="school"><b>{school.degree}</b><span>{school.institution}, {school.location}</span><span>{school.period}</span></p>
   </div>
 </section>

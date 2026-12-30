@@ -1,19 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import About from '../components/sections/About.astro';
-import WorkNotes from '../components/sections/WorkNotes.astro';
-import Education from '../components/sections/Education.astro';
 import NextPage from '../components/layout/NextPage.astro';
 import { profile } from '../config/profile';
 import '../styles/cinema.css';
+import '../styles/pages.css';
 ---
 
 <BaseLayout cinematic title={`About | ${profile.name}`} description="Background, education, languages and the team I work with in Vienna.">
   <div class="film-progress" aria-hidden="true"></div>
   <About />
-  <WorkNotes />
-  <Education />
-  <NextPage href="contact/" label="Contact" />
+  <NextPage href="contact/" label="Contact" text="send me a message" />
 </BaseLayout>
 
 <script>

@@ -14,7 +14,7 @@ interactiveDesktop.addEventListener('change', updateMotion);
 const observer = new IntersectionObserver(entries => entries.forEach(entry => {
   if (entry.isIntersecting) { entry.target.classList.add('is-in'); observer.unobserve(entry.target); }
 }), { threshold: .06, rootMargin: '0px 0px -20px 0px' });
-document.querySelectorAll<HTMLElement>('main > section header, #experience article, #engineering article, #research .editorial-panel, #research .mt-14 > .grid > article, .film-notes figure, .work-caption, #skills article, #education .page-shell > div, #about h1, #about .grid > div, #contact h1, #contact form').forEach(node => {
+document.querySelectorAll<HTMLElement>('main article, main [data-rise]').forEach(node => {
   node.dataset.cinemaReveal = '';
   observer.observe(node);
 });

@@ -1,45 +1,94 @@
 ---
 import { profile, type ExperienceEntry } from '../../config/profile';
+import { asset, phrase, slug } from '../../lib/text';
 
-const experienceEntries: readonly ExperienceEntry[] = profile.experience;
+const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const now = new Date();
+const month = (text: string) => {
+  const [name = '', year] = text.trim().split(' ');
+  return name === 'Present' ? now.getFullYear() * 12 + now.getMonth() : Number(year) * 12 + months.indexOf(name);
+};
+const duration = (count: number) => {
+  const years = Math.floor(count / 12);
+  const rest = count % 12;
+  return [years && `${years} year${years > 1 ? 's' : ''}`, rest && `${rest} month${rest > 1 ? 's' : ''}`].filter(Boolean).join(', ');
+};
+
+const entries: readonly ExperienceEntry[] = profile.experience;
+const school = profile.education[0];
+const bars = [
+  ...entries.map((entry) => ({ name: entry.company, period: entry.period, href: `#${slug(entry.company)}`, current: entry.period.includes('Present') })),
+  { name: school.institution, period: school.period, href: asset('about/'), current: false },
+].map((bar) => {
+  const [from, to] = bar.period.split('–').map(month) as [number, number];
+  return { ...bar, from, to: to + 1 };
+});
+const start = Math.min(...bars.map((bar) => bar.from));
+const end = Math.max(...bars.map((bar) => bar.to));
+const percent = (value: number) => `${((value - start) / (end - start)) * 100}%`;
+const years = Array.from({ length: Math.floor(end / 12) - Math.floor(start / 12) }, (_, i) => Math.floor(start / 12) + 1 + i).filter((year) => year * 12 < end - 3);
 ---
 
-<section id="experience" class="section-rule py-20 md:py-28">
+<section class="page">
   <div class="page-shell">
-    <header class="grid gap-6 lg:grid-cols-[0.35fr_1fr]" data-reveal>
-      <p class="section-index">Experience</p>
+    <header class="page-head">
       <div>
-        <h1 class="text-4xl font-medium text-ink-100 md:text-6xl">Experience</h1>
-        <p class="mt-5 max-w-2xl text-lg leading-8 text-ink-300">Production roles across enterprise software, mentoring, and financial systems.</p>
+        <h1>Experience</h1>
+        <p class="lead">Production roles across enterprise software, financial systems and mentoring.</p>
       </div>
+      <nav class="spans" aria-label="Timeline">
+        {bars.map((bar) => (
+          <a href={bar.href}>
+            <span><b>{bar.name}</b> {duration(bar.to - bar.from)}</span>
+            <span class="track"><i class:list={{ current: bar.current }} style={`left:${percent(bar.from)};right:calc(100% - ${percent(bar.to)})`}></i></span>
+          </a>
+        ))}
+        <div class="years" aria-hidden="true">{years.map((year) => <span style={`left:${percent(year * 12)}`}>{year}</span>)}</div>
+      </nav>
     </header>
 
-    <div class="mt-14 border-t border-line/20">
-      {experienceEntries.map((entry, index) => (
-        <article class="grid gap-5 border-b border-line/20 py-8 md:grid-cols-[0.7fr_1.3fr] md:py-10" data-reveal style={`--reveal-delay:${index * 70}ms`}>
-          <div data-role-index={String(index + 1).padStart(2, '0')}>
-            <p class="font-mono text-[11px] uppercase tracking-[0.15em] text-accent-300">{entry.period}</p>
-            <p class="mt-3 text-sm text-ink-400">{entry.location}</p>
-          </div>
-          <div>
-            <p class="text-sm font-medium text-signal">{entry.company}</p>
-            <h3 class="mt-2 text-2xl font-medium text-ink-100 md:text-3xl">{entry.role}</h3>
-            <p class="mt-5 max-w-3xl text-base leading-8 text-ink-300">{entry.summary}</p>
-            {entry.metrics && entry.metrics.length > 0 && (
-              <dl class="mt-6 grid grid-cols-2 border-y border-line/20 sm:grid-cols-4">
-                {entry.metrics.map((metric) => (
-                  <div class="border-line/20 px-3 py-4 even:border-l [&:nth-child(n+3)]:border-t sm:border-l sm:first:border-l-0 sm:[&:nth-child(n+3)]:border-t-0">
-                    <dt class="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-400">{metric.label}</dt>
-                    <dd class="mt-2 text-base font-medium text-ink-100">{metric.value}</dd>
-                  </div>
+    {entries.map((entry, index) => (
+      <article class="job" id={slug(entry.company)}>
+        <div class="job-side">
+          <h2>{entry.company}</h2>
+          <p>{entry.period}<br />{entry.location}</p>
+        </div>
+        <div class="job-main">
+          <h3>{phrase(entry.role)}</h3>
+          <p>{entry.summary}</p>
+          {entry.metrics && (
+            <dl class="numbers">
+              {entry.metrics.map((metric) => <div><dt>{metric.label}</dt><dd>{metric.value}</dd></div>)}
+            </dl>
+          )}
+          {index === 0 && (
+            <>
+              <h4>What I work on there</h4>
+              <ul class="topics">
+                {profile.engineeringCases.map((item) => (
+                  <li><a href={asset(`engineering/#${slug(item.title)}`)}><b>{item.title}</b><span>{item.summary}</span></a></li>
                 ))}
-              </dl>
-            )}
-            <div class="mt-5 flex flex-wrap gap-x-4 gap-y-2">
-              {entry.technologies.map((technology) => <span class="font-mono text-[11px] text-ink-400">{technology}</span>)}
-            </div>
-          </div>
-        </article>
+              </ul>
+            </>
+          )}
+          <p class="tools"><b>Tools</b> {entry.technologies.join(', ')}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<section class="page raised">
+  <div class="page-shell">
+    <h2 class="section-title">Skills</h2>
+    <p class="lead">Grouped by how I use them, not by level.</p>
+    <div class="skills">
+      {profile.skills.map((group) => (
+        <div>
+          <h3>{group.title}</h3>
+          <p>{group.description}</p>
+          <ul>{group.items.map((item) => <li>{item}</li>)}</ul>
+        </div>
       ))}
     </div>
   </div>

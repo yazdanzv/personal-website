@@ -141,13 +141,14 @@ export const submitContactMessage = async (submission: ContactSubmission) => {
 
   const response = await fetch(buildRestUrl(contactApiConfig.tableName), {
     method: 'POST',
-    headers: buildAuthHeaders(),
+    // Visitors may add messages but not read them, so the new row must not be returned.
+    headers: { ...buildAuthHeaders(), Prefer: 'return=minimal' },
     body: JSON.stringify({
       name: submission.name,
       email: submission.email,
       message: submission.message,
       status: 'new',
-      source: 'portfolio-chat',
+      source: 'portfolio-contact',
     }),
   });
 

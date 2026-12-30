@@ -8,6 +8,8 @@ Research-led personal portfolio built with Astro, Tailwind CSS, and TypeScript.
 - `/experience/`, `/research/`, `/engineering/`, `/about/` and `/contact/` hold the details.
 - `/admin/messages/` is the private inbox.
 
+The detail pages share `src/styles/pages.css`. The timeline on the about page comes from `about.path` in `src/config/profile.ts`. When Supabase is not configured, the contact form prepares an email instead of storing the message.
+
 The scene lives in `src/scripts/stage`: `shapes.ts` places the blocks, `renderer.ts` draws them with WebGL 2, `chapters.ts` follows the scroll position, and `index.ts` plays the matching step. The order of the engineering and paper steps there must match the lists in `src/pages/index.astro`. `public/portrait-blocks.png` holds the portrait as 120 × 130 pixels (red is brightness, green is the outline). Without WebGL the page shows a photograph, and with reduced motion it switches between still scenes.
 
 ## Colours
@@ -53,7 +55,7 @@ The contact form stores submissions in Supabase, and the private inbox lives at 
    - `PUBLIC_SUPABASE_ANON_KEY`
 5. Open `/admin/messages`, sign in with the admin account, and review the stored messages.
 
-The site will still build without the variables, but the contact form will show a setup notice until Supabase is configured. Never commit a service-role key or copy an anon key from another project.
+The site will still build without the variables. The contact form then opens a prepared email instead of storing the message. Never commit a service-role key or copy an anon key from another project.
 
 ## GitHub Pages Deployment
 

@@ -4,12 +4,13 @@ import EngineeringWork from '../components/sections/EngineeringWork.astro';
 import NextPage from '../components/layout/NextPage.astro';
 import { profile } from '../config/profile';
 import '../styles/cinema.css';
+import '../styles/pages.css';
 ---
 
 <BaseLayout cinematic title={`Engineering | ${profile.name}`} description="Six engineering projects from a 130-project enterprise Java platform, explained with animated figures.">
   <div class="film-progress" aria-hidden="true"></div>
   <EngineeringWork />
-  <NextPage href="research/" label="Research" />
+  <NextPage href="research/" label="Research" text="seven published papers" />
 </BaseLayout>
 
 <script>
