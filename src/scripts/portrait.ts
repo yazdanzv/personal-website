@@ -50,6 +50,8 @@ export async function createPortrait(frame: HTMLElement) {
     for (const canvas of [wall, build]) [canvas.width, canvas.height] = [Math.round(width * ratio), Math.round(height * ratio)];
     const columns = Math.round(clamp(width / 40, 9, 16));
     size = width / columns;
+    // The layout can still shift while the photo is being built, and the wall must not jump to its final state then.
+    const building = frame.classList.contains('is-building');
     blocks = [];
     for (let row = 0; row < Math.ceil(height / size); row++)
       for (let column = 0; column < columns; column++) {
@@ -58,7 +60,7 @@ export async function createPortrait(frame: HTMLElement) {
         // The wall steps towards the viewer away from the head, so every inner side shows.
         const reach = Math.hypot(x - width / 2, y - height * 0.42) / width;
         const rest = Math.max(0, Math.round((reach - 0.2) * 9 + (seed - 0.5) * 0.8)) * 0.24;
-        blocks.push({ x, y, rest, height: rest, seed });
+        blocks.push({ x, y, rest, height: building ? 0 : rest, seed });
       }
     whole = null;
   };
@@ -168,14 +170,11 @@ export async function createPortrait(frame: HTMLElement) {
   }
   const wake = () => (request ||= requestAnimationFrame(render));
 
+  if (motion.matches) frame.classList.remove('is-building');
+  if (frame.classList.contains('is-building')) started = performance.now();
   readTones();
   measure();
   Object.assign(view, viewpoint());
-  if (motion.matches) frame.classList.remove('is-building');
-  if (frame.classList.contains('is-building')) {
-    started = performance.now();
-    blocks.forEach((block) => (block.height = 0));
-  }
   new ResizeObserver(() => {
     if (frame.clientWidth === width && frame.clientHeight === height) return;
     measure();
