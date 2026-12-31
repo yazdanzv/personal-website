@@ -13,15 +13,19 @@ out vec3 color;
 const vec3 LIGHT = vec3(-0.42, 0.72, 0.55);
 
 vec3 ramp(float tone) {
+  if (tone < 0.0) return mix(mid, ground, -tone);
   return tone < 0.5 ? mix(low, mid, tone * 2.0) : mix(mid, high, tone * 2.0 - 1.0);
 }
 vec3 spin(vec3 v, vec3 axis, float angle) {
   return v * cos(angle) + cross(axis, v) * sin(angle) + axis * dot(axis, v) * (1.0 - cos(angle));
 }
 vec4 look(vec2 value, float wave) {
-  float done = value.y < 0.0 ? 1.0 : smoothstep(value.y, value.y + 0.07, wave);
-  float passing = value.y < 0.0 ? 0.0 : sin(done * 3.14159);
-  return vec4(mix(mix(old, ground, 0.35 * (1.0 - value.x)), ramp(value.x), done), passing);
+  // Phases from 2 to 4 fill an empty block instead of upgrading an old one.
+  bool fills = value.y >= 2.0 && value.y < 4.0;
+  float phase = fills ? value.y - 2.0 : value.y;
+  float done = phase < 0.0 ? 1.0 : smoothstep(phase, phase + 0.07, wave);
+  float passing = phase < 0.0 ? 0.0 : sin(done * 3.14159);
+  return vec4(mix(fills ? ramp(-0.55) : mix(old, ground, 0.35 * (1.0 - value.x)), ramp(value.x), done), passing);
 }
 void main() {
   float m = clamp(blend * (1.0 + stagger) - seed.x * stagger, 0.0, 1.0);

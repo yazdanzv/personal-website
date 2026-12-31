@@ -40,7 +40,9 @@ export async function createStage(stage: HTMLElement, story: HTMLElement) {
   context.drawImage(image, 0, 0);
 
   const face = portrait(context.getImageData(0, 0, COLUMNS, ROWS).data);
-  const spans = JSON.parse(stage.dataset.career!) as Span[];
+  const today = new Date();
+  // A role without an end is still running, so its row reaches the visitor's current month.
+  const spans = (JSON.parse(stage.dataset.career!) as (Omit<Span, 'to'> & { to: number | null })[]).map((span): Span => ({ ...span, to: span.to ?? today.getFullYear() * 12 + today.getMonth() }));
   const greet = (text: string, font: string): Shape => ({ ...word(text, font), hold: 2400, family: 'greeting' });
   const film: Record<string, Step[]> = {
     home: [{ frames: [face] }],
@@ -178,11 +180,13 @@ export async function createStage(stage: HTMLElement, story: HTMLElement) {
     const left = width > height ? width * 0.45 : 8;
     // A label is left out when it would cover another one or, on phones, the pause button.
     const taken = width > height ? [] : [{ x: width - 56, y: header + 52, size: 56 }];
+    const pause = taken[0];
     labels.get(shape)!.forEach(({ element, width: size }, index) => {
-      const [x, y, z] = shape.labels![index]!.at;
+      const { at: [x, y, z], start } = shape.labels![index]!;
       const at = (row: number) => matrix[row]! * x + matrix[4 + row]! * y + matrix[8 + row]! * z + matrix[12 + row]!;
-      const px = clamp(((at(0) / at(3) + 1) / 2) * width - size / 2, left, width - size - 8);
       const py = Math.max(header + 38, ((1 - at(1) / at(3)) / 2) * height);
+      const right = pause && Math.abs(py - pause.y) <= 28 ? pause.x - 4 : width - (pause ? 8 : 28);
+      const px = clamp(((at(0) / at(3) + 1) / 2) * width - (start ? 0 : size / 2), left, right - size);
       const free = taken.every((other) => px > other.x + other.size + 2 || px + size + 2 < other.x || Math.abs(py - other.y) > 28);
       if (free) taken.push({ x: px, y: py, size });
       element.style.visibility = free && strength > 0.01 ? 'visible' : 'hidden';

@@ -3,7 +3,7 @@ export const COLUMNS = 120;
 export const ROWS = 130;
 export const COUNT = COLUMNS * ROWS;
 
-/** Per block: position xyz, size xyz, tone (0 dark to 1 light), phase (when the upgrade wave reaches it, -1 for never). */
+/** Per block: position xyz, size xyz, tone (0 dark to 1 light, below 0 fading into the background), phase (when the upgrade wave reaches it, -1 for never, plus 2 to fill an empty block). */
 export const STRIDE = 8;
 
 export interface Label {
@@ -11,6 +11,8 @@ export interface Label {
   at: [number, number, number];
   /** Notes are plain text; names sit on a plate. */
   note?: boolean;
+  /** Begins at its point instead of being centred on it. */
+  start?: boolean;
 }
 
 export interface Shape {
@@ -30,7 +32,7 @@ const shape = (view: Shape['view'], place: (index: number) => number[]): Shape =
   let waves = false;
   for (let i = 0; i < COUNT; i++) {
     const block = place(i);
-    waves ||= block[7]! >= 0 && block[7]! <= 1;
+    waves ||= block[7]! >= 0 && block[7]! < 4;
     data.set(block, i * STRIDE);
   }
   return { data, view, waves };
@@ -120,33 +122,57 @@ export interface Span {
   to: number;
 }
 
-/** One bar per role on a shared time axis. Length is the number of months; the active role stands out. */
+const duration = (months: number) => {
+  const parts = [[Math.floor(months / 12), 'year'], [months % 12, 'month']] as const;
+  return parts.filter(([count]) => count).map(([count, unit]) => `${count} ${unit}${count > 1 ? 's' : ''}`).join(' ');
+};
+
+/** A timeline seen from the front: one row per role, one tile per month, and a shared axis with a line at every January. */
 export function career(spans: Span[], active: number): Shape {
   const start = Math.min(...spans.map((span) => span.from));
-  const end = Math.max(...spans.map((span) => span.to));
-  const months = end - start + 1;
-  const pitch = 118 / months;
-  const total = spans.reduce((sum, span) => sum + span.to - span.from + 1, 0);
-  const perMonth = Math.floor(COUNT / total);
-  const slices = spans.flatMap((span, lane) => Array.from({ length: span.to - span.from + 1 }, (_, n) => ({ lane, month: span.from - start + n })));
-  const across = 12;
-  const x = (month: number) => month * pitch - 59;
-  const z = (lane: number) => (lane - (spans.length - 1) / 2) * 24;
-  const bars = shape({ yaw: -0.5, pitch: 0.62, width: 146, height: 100 }, (i) => {
-    const slice = slices[Math.floor(i / perMonth)];
-    const unit = i % perMonth;
-    if (!slice) return [0, -4, 0, 0, 0, 0, 0, -1];
-    const on = slice.lane === active;
-    const rise = on ? 1.9 : 0.8;
-    return [x(slice.month + 0.5), Math.floor(unit / across) * 1.05 * rise, z(slice.lane) + ((unit % across) - 5.5) * 1.05, pitch * 0.86, 0.95 * rise, 0.95, (on ? 0.5 : 0.35) + grain(i) * 0.12, on ? -1 : NEVER];
+  const end = Math.max(...spans.map((span) => span.to)) + 1;
+  const pitch = 118 / (end - start);
+  const x = (month: number) => (month - start) * pitch - 59;
+  const y = (lane: number) => ((spans.length - 1) / 2 - lane) * 22;
+  const [top, floor] = [y(0) + 9, y(spans.length - 1) - 10];
+  const chosen = spans[active]!;
+  const years = Array.from({ length: Math.floor(end / 12) - Math.ceil(start / 12) + 1 }, (_, i) => (Math.ceil(start / 12) + i) * 12).filter((month) => month < end - 2);
+
+  const parts: number[][] = [];
+  for (let month = start; month < end; month++) {
+    const on = month >= chosen.from && month <= chosen.to;
+    parts.push([x(month + 0.5), floor, -1, pitch * 0.72, on ? 1.4 : 0.5, on ? 1.4 : 0.5, on ? 0.66 : -0.5, -1]);
+  }
+  const line = (month: number, width: number, tone: number) => {
+    for (let i = 0; i < 40; i++) parts.push([x(month), floor + ((i + 0.5) / 40) * (top - floor), -1, width, (top - floor) / 40, width, tone, -1]);
+  };
+  years.forEach((month) => line(month, 0.2, -0.72));
+  line(end, 0.45, 0.62);
+
+  // Every tile is a stack of blocks without gaps, so it looks solid but still breaks apart between chapters.
+  const tiles = spans.flatMap((span, lane) => Array.from({ length: span.to - span.from + 1 }, (_, n) => ({ lane, month: span.from + n })));
+  const rows = Math.floor((COUNT - parts.length) / tiles.length / 6);
+  const bars = shape({ yaw: -0.13, pitch: 0.1, width: 128, height: top - floor + 18 }, (i) => {
+    const tile = tiles[Math.floor(i / (rows * 6))];
+    if (!tile) return parts[i - tiles.length * rows * 6] ?? [0, floor, 0, 0, 0, 0, 0, -1];
+    const unit = i % (rows * 6);
+    const on = tile.lane === active;
+    const [height, depth] = on ? [8.5, 5] : [4.5, 2];
+    return [
+      x(tile.month + 0.5), y(tile.lane) + ((Math.floor(unit / 6) + 0.5) / rows - 0.5) * height, ((unit % 6) + 0.5) * (depth / 6) - depth / 2 - 1,
+      pitch * 0.72, height / rows, depth / 6,
+      on ? 0.64 : -0.55, on ? 2 + ((tile.month - chosen.from) / (chosen.to - chosen.from + 1)) * 0.5 : -1,
+    ];
   });
-  const years = Array.from({ length: Math.floor(end / 12) - Math.floor(start / 12) }, (_, i) => Math.floor(start / 12) + 1 + i).filter((year) => year % 2);
   return {
     ...bars,
     family: 'career',
     labels: [
-      { text: spans[active]!.name, at: [x((spans[active]!.from + spans[active]!.to + 1) / 2 - start), 22, z(active)] },
-      ...years.map((year) => ({ text: String(year), at: [x(year * 12 - start), -2, z(spans.length - 1) + 14] as Label['at'], note: true })),
+      // The first label wins when space is short, so the open role comes first.
+      { text: `${chosen.name}, ${duration(chosen.to - chosen.from + 1)}`, at: [x(chosen.from), y(active) + 6, 0], start: true },
+      ...spans.flatMap((span, lane) => (lane === active ? [] : [{ text: span.name, at: [x(span.from), y(lane) + 3.5, 0] as Label['at'], note: true, start: true }])),
+      { text: 'Today', at: [x(end), floor - 6.5, -1], note: true },
+      ...years.map((month) => ({ text: String(month / 12), at: [x(month), floor - 6.5, -1] as Label['at'], note: true })),
     ],
   };
 }

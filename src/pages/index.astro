@@ -7,10 +7,9 @@ import '../styles/home.css';
 
 const base = import.meta.env.BASE_URL;
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const now = new Date();
 const month = (text: string) => {
   const [name = '', year] = text.trim().split(' ');
-  return name === 'Present' ? now.getFullYear() * 12 + now.getMonth() : Number(year) * 12 + months.indexOf(name);
+  return name === 'Present' ? null : Number(year) * 12 + months.indexOf(name);
 };
 
 const jobs: readonly ExperienceEntry[] = profile.experience;
@@ -28,7 +27,7 @@ const experience = [
   { title: school.institution, meta: school.period, lead: school.degree, text: `${award.title}, ${award.year}.` },
 ] satisfies Item[];
 const career = experience.map(({ title, meta }) => {
-  const [from, to] = meta.split('–').map(month) as [number, number];
+  const [from, to] = meta.split('–').map(month);
   return { name: title, from, to };
 });
 
@@ -82,7 +81,7 @@ const contents = [
       </div>
     </section>
 
-    <Chapter id="experience" title="Experience" intro="Where I worked and studied. Each bar is as long as the time I spent there." items={experience} link={{ href: 'experience/', label: 'Full experience' }} />
+    <Chapter id="experience" title="Experience" intro="Where I worked and studied. Each tile is one month, so you can see what I did at the same time." items={experience} link={{ href: 'experience/', label: 'Full experience' }} />
     <Chapter id="engineering" title="Engineering" intro={`What I build at ${current.company}. Grey blocks are the old state, coloured blocks the new one.`} items={engineering} link={{ href: 'engineering/', label: 'All projects in detail' }} />
     <Chapter id="research" title="Research" intro={`${stats.Publications} published papers, ${stats.Citations} citations. These three show what I work on.`} items={research} link={{ href: 'research/', label: 'All papers' }} />
 
