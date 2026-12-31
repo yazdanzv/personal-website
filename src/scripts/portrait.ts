@@ -1,8 +1,12 @@
-/** The wall of blocks behind the about photo. The photo is built from blocks once, then the wall answers to the pointer, taps and scrolling. */
+/** The wall of blocks behind the about photo. The photo starts as an old version made of small blocks, and new parts replace it one at a time.
+ * Pointing at it or tapping it brings the old version back in that area. */
 const DEPTH = 0.2;
 const RIPPLE = 1500;
-const LAND = 520;
-const RISE = 620;
+const HOLD = 650;
+const SWAP = 460;
+const PEEK = 1500;
+/** Room beside the frame, so the moving photo never shows its edge. */
+const PAD = 24;
 
 interface Block {
   x: number;
@@ -10,6 +14,14 @@ interface Block {
   rest: number;
   height: number;
   seed: number;
+}
+
+interface Part {
+  x: number;
+  y: number;
+  delay: number;
+  /** 0 is the old version, 1 the new one. */
+  done: number;
 }
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
@@ -33,9 +45,12 @@ export async function createPortrait(frame: HTMLElement) {
   let pointer: { x: number; y: number } | null = null;
   const view = { x: 0, y: 0 };
   let started = 0;
+  let shift = 0;
   let request = 0;
   let before = 0;
-  let whole: HTMLCanvasElement | null = null;
+  let parts: Part[] = [];
+  let fresh: HTMLCanvasElement | null = null;
+  let old: HTMLCanvasElement | null = null;
 
   const readTones = () => {
     const base = getComputedStyle(frame).backgroundColor.match(/\d+/g)!.slice(0, 3).map(Number);
@@ -47,11 +62,13 @@ export async function createPortrait(frame: HTMLElement) {
   const measure = () => {
     ratio = Math.min(devicePixelRatio, 2);
     [width, height] = [frame.clientWidth, frame.clientHeight];
-    for (const canvas of [wall, build]) [canvas.width, canvas.height] = [Math.round(width * ratio), Math.round(height * ratio)];
+    [wall.width, wall.height] = [Math.round(width * ratio), Math.round(height * ratio)];
+    [build.width, build.height] = [Math.round((width + PAD * 2) * ratio), wall.height];
     const columns = Math.round(clamp(width / 40, 9, 16));
     size = width / columns;
     // The layout can still shift while the photo is being built, and the wall must not jump to its final state then.
-    const building = frame.classList.contains('is-building');
+    const age = started ? performance.now() - started : Infinity;
+    const building = age < 700;
     blocks = [];
     for (let row = 0; row < Math.ceil(height / size); row++)
       for (let column = 0; column < columns; column++) {
@@ -62,7 +79,13 @@ export async function createPortrait(frame: HTMLElement) {
         const rest = Math.max(0, Math.round((reach - 0.2) * 9 + (seed - 0.5) * 0.8)) * 0.24;
         blocks.push({ x, y, rest, height: building ? 0 : rest, seed });
       }
-    whole = null;
+    parts = [];
+    for (let row = 0; row < Math.ceil(height / size); row++)
+      for (let column = -1; column <= columns; column++) {
+        const delay = Math.hypot(column + 0.5 - columns / 2, row + 0.5 - (height / size) * 0.95) * 78 + noise(column, row) * 520;
+        parts.push({ x: column * size, y: row * size, delay, done: age > HOLD + delay ? 1 : 0 });
+      }
+    fresh = old = null;
   };
 
   const viewpoint = () => {
@@ -115,33 +138,96 @@ export async function createPortrait(frame: HTMLElement) {
     return moving || age < 1000;
   }
 
-  /** Blocks of the photo land from the bottom up. Returns false when the last one is in place. */
-  function drawBuild(now: number) {
+  /** Draws the photo once, and the old version of it in small raised blocks. */
+  function prepare() {
+    const layer = () => Object.assign(document.createElement('canvas'), { width: build.width, height: build.height });
+    fresh = layer();
+    const context = fresh.getContext('2d', { willReadFrequently: true })!;
+    const zoom = photo.getBoundingClientRect().width / photo.offsetWidth;
+    const scale = Math.max(photo.offsetWidth / photo.naturalWidth, photo.offsetHeight / photo.naturalHeight) * zoom * ratio;
+    const [w, h] = [photo.naturalWidth * scale, photo.naturalHeight * scale];
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(photo, (build.width - w) / 2, build.height - h, w, h);
+
+    const style = getComputedStyle(document.documentElement);
+    const [low, mid, high] = ['--scene-low', '--scene-mid', '--scene-high'].map((name) => {
+      const value = style.getPropertyValue(name).trim();
+      return [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16));
+    }) as [number[], number[], number[]];
+    const unit = (width * ratio) / 30;
+    const columns = Math.ceil(build.width / unit);
+    const rows = Math.ceil(build.height / unit);
+    const small = Object.assign(document.createElement('canvas'), { width: columns, height: rows });
+    const reader = small.getContext('2d', { willReadFrequently: true })!;
+    reader.imageSmoothingQuality = 'high';
+    reader.drawImage(fresh, 0, 0, build.width / unit, build.height / unit);
+    const { data } = reader.getImageData(0, 0, columns, rows);
+    old = layer();
+    const blocky = old.getContext('2d')!;
+    const color = (value: number[], amount: number) => `rgb(${value.map((v) => Math.round(v * amount)).join(' ')})`;
+    for (let row = 0; row < rows; row++)
+      for (let column = 0; column < columns; column++) {
+        const i = (row * columns + column) * 4;
+        if (data[i + 3]! < 128) continue;
+        const light = data[i]! * 0.3 + data[i + 1]! * 0.59 + data[i + 2]! * 0.11;
+        const tone = clamp((light - 18) / 190) * 2;
+        const face = low.map((v, k) => (tone < 1 ? v + (mid[k]! - v) * tone : mid[k]! + (high[k]! - mid[k]!) * (tone - 1)));
+        const [x, y, inner] = [(column + 0.06) * unit, (row + 0.06) * unit, unit * 0.88];
+        const depth = unit * (0.12 + (0.3 * light) / 255);
+        blocky.fillStyle = color(face, 0.55);
+        blocky.beginPath();
+        blocky.moveTo(x + inner - depth, y - depth);
+        blocky.lineTo(x + inner, y);
+        blocky.lineTo(x + inner, y + inner);
+        blocky.lineTo(x, y + inner);
+        blocky.lineTo(x - depth, y + inner - depth);
+        blocky.fill();
+        blocky.fillStyle = color(face, 1);
+        blocky.fillRect(x - depth, y - depth, inner, inner);
+      }
+  }
+
+  /** Moves every part towards its old or new version. The canvas replaces the photo only while they differ. */
+  function drawParts(now: number, delta: number) {
+    const arrived = !started || now - started > HOLD + 2200;
+    const aim = pointer && arrived ? { x: pointer.x - shift, y: pointer.y } : null;
+    let changing = false;
+    let mixed = false;
+    for (const part of parts) {
+      let goal = !started || now - started > HOLD + part.delay ? 1 : 0;
+      if (aim) goal = 1 - clamp(1.5 - Math.hypot(part.x + size / 2 - aim.x, part.y + size / 2 - aim.y) / (size * 1.55));
+      const step = delta / SWAP;
+      part.done += clamp(goal - part.done, -step, step);
+      if (Math.abs(goal - part.done) > 0.001) changing = true;
+      else part.done = goal;
+      if (part.done < 1) mixed = true;
+    }
+    frame.classList.toggle('is-changing', mixed);
+    if (!mixed) return changing;
+
+    if (!fresh || !old) prepare();
     const context = build.getContext('2d')!;
-    if (!whole) {
-      whole = document.createElement('canvas');
-      [whole.width, whole.height] = [build.width, build.height];
-      const box = photo.getBoundingClientRect();
-      const outer = frame.getBoundingClientRect();
-      const scale = Math.max(box.width / photo.naturalWidth, box.height / photo.naturalHeight);
-      const [w, h] = [photo.naturalWidth * scale, photo.naturalHeight * scale];
-      whole.getContext('2d')!.drawImage(photo, (box.left - outer.left + (box.width - w) / 2) * ratio, (box.bottom - outer.top - h) * ratio, w * ratio, h * ratio);
-    }
     context.clearRect(0, 0, build.width, build.height);
-    let busy = false;
-    for (const { x, y, seed } of blocks) {
-      const progress = clamp((now - started - 180 - (1 - y / height) * RISE - seed * 260) / LAND);
-      if (progress < 1) busy = true;
-      if (!progress) continue;
-      const eased = 1 - (1 - progress) ** 3;
-      const [left, top] = [Math.round((x - size / 2) * ratio), Math.round((y - size / 2) * ratio)];
-      const [w, h] = [Math.round((x + size / 2) * ratio) - left, Math.round((y + size / 2) * ratio) - top];
-      const scale = 1 + (1 - eased) * 0.7;
-      const rise = (1 - eased) * size * 2.4 * ratio;
-      context.globalAlpha = clamp(progress * 3);
-      context.drawImage(whole, left, top, w, h, left - (w * (scale - 1)) / 2, top - (h * (scale - 1)) / 2 - rise, w * scale, h * scale);
+    const cell = ({ x, y }: Part) => {
+      const [left, top] = [Math.max(0, Math.round((x + PAD) * ratio)), Math.round(y * ratio)];
+      return [left, top, Math.min(build.width, Math.round((x + PAD + size) * ratio)) - left, Math.min(build.height, Math.round((y + size) * ratio)) - top] as const;
+    };
+    for (const part of parts) {
+      const [left, top, w, h] = cell(part);
+      if (part.done >= 1 || w <= 0 || h <= 0) continue;
+      context.globalAlpha = clamp((1 - part.done) * 3);
+      context.drawImage(old!, left, top, w, h, left, top, w, h);
     }
-    return busy;
+    for (const part of [...parts].sort((a, b) => b.done - a.done)) {
+      const [left, top, w, h] = cell(part);
+      if (!part.done || w <= 0 || h <= 0) continue;
+      const lift = (1 - part.done) ** 3;
+      const scale = 1 + lift * 0.5;
+      context.globalAlpha = clamp(part.done * 2.4);
+      context.drawImage(fresh!, left, top, w, h, left - (w * (scale - 1)) / 2, top - (h * (scale - 1)) / 2 - lift * size * 1.2 * ratio, w * scale, h * scale);
+    }
+    context.globalAlpha = 1;
+    return changing;
   }
 
   function render(now: number) {
@@ -155,26 +241,26 @@ export async function createPortrait(frame: HTMLElement) {
     view.y += (aim.y - view.y) * follow;
     const settling = Math.abs(aim.x - view.x) + Math.abs(aim.y - view.y) > 0.3;
     let active = drawWall(now, follow) || settling || ripples.length > 0;
-    photo.style.translate = `${((width / 2 - view.x) / width) * 22}px 0`;
-    if (frame.classList.contains('is-building')) {
-      if (drawBuild(now)) active = true;
-      else {
-        frame.classList.remove('is-building');
-        build.remove();
-        ripples.push({ x: width / 2, y: height * 0.42, start: now });
-        active = true;
-      }
+    shift = ((width / 2 - view.x) / width) * 22;
+    photo.style.translate = build.style.translate = `${shift}px 0`;
+    if (drawParts(now, motion.matches ? SWAP : delta)) active = true;
+    if (started && now - started > HOLD + 2200) {
+      started = 0;
+      ripples.push({ x: width / 2, y: height * 0.42, start: now });
+      active = true;
     }
     if (active && !document.hidden) wake();
     else before = 0;
   }
   const wake = () => (request ||= requestAnimationFrame(render));
 
-  if (motion.matches) frame.classList.remove('is-building');
-  if (frame.classList.contains('is-building')) started = performance.now();
+  // When the script arrives so late that the photo is already visible, it stays as it is.
+  if (!motion.matches && getComputedStyle(photo).opacity === '0') started = performance.now();
   readTones();
   measure();
   Object.assign(view, viewpoint());
+  frame.classList.toggle('is-changing', started > 0);
+  frame.classList.remove('is-building');
   new ResizeObserver(() => {
     if (frame.clientWidth === width && frame.clientHeight === height) return;
     measure();
@@ -190,13 +276,26 @@ export async function createPortrait(frame: HTMLElement) {
     pointer = locate(event);
     wake();
   });
-  frame.addEventListener('pointerleave', () => {
+  let peek: ReturnType<typeof setTimeout> | undefined;
+  frame.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'mouse') return;
     pointer = null;
     wake();
   });
+  // Safari reports the click after a tap as a mouse click, so the type is read when the finger goes down.
+  let touched = false;
+  frame.addEventListener('pointerdown', (event) => (touched = event.pointerType !== 'mouse'));
   frame.addEventListener('click', (event) => {
     if (motion.matches) return;
     ripples.push({ ...locate(event as PointerEvent), start: performance.now() });
+    if (touched) {
+      pointer = locate(event as PointerEvent);
+      clearTimeout(peek);
+      peek = setTimeout(() => {
+        pointer = null;
+        wake();
+      }, PEEK);
+    }
     wake();
   });
   addEventListener('scroll', () => {
@@ -205,6 +304,7 @@ export async function createPortrait(frame: HTMLElement) {
   document.addEventListener('visibilitychange', wake);
   const recolor = () => {
     readTones();
+    old = null;
     wake();
   };
   new MutationObserver(recolor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });

@@ -12,6 +12,8 @@ The detail pages share `src/styles/pages.css`. Skills are listed once in `src/co
 
 The scene lives in `src/scripts/stage`: `shapes.ts` places the blocks, `renderer.ts` draws them with WebGL 2, `chapters.ts` follows the scroll position, and `index.ts` plays the matching step. The order of the engineering and paper steps there must match the lists in `src/pages/index.astro`. `public/portrait-blocks.png` holds the portrait as 120 × 130 pixels (red is brightness, green is the outline). Without WebGL the page shows a photograph, and with reduced motion it switches between still scenes.
 
+The about photo (`src/scripts/portrait.ts`) starts as an old version made of blocks that new parts replace one at a time. Pointing at it or tapping it shows the old version again in that area.
+
 ## Colours
 
 Palettes are defined in `src/config/palettes.ts`. Set `activePalette` to publish one. `npm run dev` shows a switcher for comparing them on any page.

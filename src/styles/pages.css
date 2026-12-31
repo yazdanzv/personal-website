@@ -105,11 +105,13 @@
 .page.about-intro h1{font-size:clamp(50px,6.8vw,116px);line-height:1.03;text-wrap:balance;}
 .about-text .actions{margin-top:10px;}
 .about-photo{position:relative;align-self:stretch;min-height:min(74svh,680px);background:rgb(var(--research-stage,255 104 54));overflow:hidden;}
-.about-photo img{position:absolute;left:0;bottom:0;width:100%;height:92%;object-fit:cover;object-position:50% 100%;scale:1.05;transform-origin:50% 100%;filter:drop-shadow(14px 16px 14px rgb(0 0 0/.34));transition:filter .5s;}
+.about-photo img{position:absolute;left:0;bottom:0;width:100%;height:92%;object-fit:cover;object-position:50% 100%;scale:1.05;transform-origin:50% 100%;filter:drop-shadow(14px 16px 14px rgb(0 0 0/.34));}
 .about-photo canvas{position:absolute;inset:0;width:100%;height:100%;}
-.about-photo .build{pointer-events:none;}
-/* The photo is hidden while its blocks land. If the script never runs, it appears by itself. */
-.about-photo.is-building img{opacity:0;filter:none;animation:photo-fallback 0s 4s forwards;}
+.about-photo .build{left:-24px;width:calc(100% + 48px);pointer-events:none;visibility:hidden;filter:drop-shadow(14px 16px 14px rgb(0 0 0/.34));}
+.about-photo.is-changing .build{visibility:visible;}
+.about-photo.is-changing img{opacity:0;}
+/* The photo waits for the script. If that never runs, it appears by itself. */
+.about-photo.is-building img{opacity:0;animation:photo-fallback 0s 4s forwards;}
 @keyframes photo-fallback{to{opacity:1;}}
 .principle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px clamp(36px,5vw,90px);align-items:center;}
 .principle>div{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;}
